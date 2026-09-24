@@ -1339,12 +1339,12 @@
 }
 
 /* =========================================================
-   ACES TEAM SECTION
+   TEAM SECTION
 ========================================================= */
 
 .aces-team-section {
     width: 100%;
-    padding: 100px 40px;
+    padding: 90px 40px;
     background: #ffffff;
 
     font-family: "Poppins", Arial, sans-serif;
@@ -1370,8 +1370,8 @@
 ========================================================= */
 
 .aces-team-container {
-    width: min(100%, 1380px);
-    max-width: 1380px;
+    width: min(100%, 1250px);
+    max-width: 1250px;
 
     margin: 0 auto;
 }
@@ -1386,13 +1386,13 @@
 
     grid-template-columns:
         minmax(0, 1fr)
-        minmax(300px, 0.65fr);
+        minmax(280px, 0.65fr);
 
     align-items: end;
 
     gap: 70px;
 
-    margin-bottom: 55px;
+    margin-bottom: 50px;
 }
 
 
@@ -1405,9 +1405,9 @@
 
     align-items: center;
 
-    gap: 11px;
+    gap: 10px;
 
-    margin-bottom: 17px;
+    margin-bottom: 15px;
 
     font-size: 11px;
 
@@ -1422,7 +1422,7 @@
 .aces-team-eyebrow::before {
     content: "";
 
-    width: 32px;
+    width: 30px;
     height: 2px;
 
     background: #bf1e2d;
@@ -1436,15 +1436,15 @@
 .aces-team-heading h2 {
     margin: 0;
 
-    font-size: clamp(42px, 5vw, 50px);
+    font-size: clamp(38px, 4.5vw, 52px);
 
-    line-height: 1;
+    line-height: 1.05;
 
     font-weight: 700;
 
-    letter-spacing: -2px;
+    letter-spacing: -1.8px;
 
-    color: #111111;
+    color: #151515;
 }
 
 
@@ -1486,9 +1486,9 @@
     grid-template-columns:
         repeat(4, minmax(0, 1fr));
 
-    gap: 26px;
+    gap: 25px;
 
-    align-items: start;
+    align-items: stretch;
 }
 
 
@@ -1501,33 +1501,36 @@
 
     min-width: 0;
 
+    display: flex;
+
+    flex-direction: column;
+
     background: #ffffff;
 
-    border: 1px solid #e7e7e7;
+    border: 1px solid #e5e5e5;
 
-    border-radius: 12px;
+    border-radius: 4px;
 
     overflow: hidden;
 
-    cursor: pointer;
-
-    box-shadow:
-        0 8px 25px rgba(0, 0, 0, 0.045);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.045);
 
     transition:
-        transform 0.4s cubic-bezier(.22, .61, .36, 1),
-        box-shadow 0.4s ease,
-        border-color 0.4s ease;
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
 }
 
 
 /* =========================================================
-   STAGGERED CARDS
+   REMOVE OLD STAGGERED DESIGN
 ========================================================= */
 
 .aces-team-card:nth-child(2),
-.aces-team-card:nth-child(4) {
-    margin-top: 32px;
+.aces-team-card:nth-child(4),
+.aces-team-card:nth-child(3n + 2),
+.aces-team-card:nth-child(even) {
+    margin-top: 0;
 }
 
 
@@ -1536,10 +1539,12 @@
 ========================================================= */
 
 .aces-team-card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-5px);
+
+    border-color: #d5d5d5;
 
     box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.10);
+        0 12px 30px rgba(0, 0, 0, 0.09);
 }
 
 
@@ -1552,50 +1557,29 @@
 
     width: 100%;
 
-    /*
-       Smaller image than previous version
-    */
-    height: 300px;
+    height: 320px;
 
     overflow: hidden;
 
-    background: #eeeeee;
+    background: #f1f1f1;
 }
 
 
 /* =========================================================
-   IMAGE GRADIENT
+   REMOVE OLD IMAGE GRADIENT
 ========================================================= */
 
 .aces-team-image-wrap::after {
-    content: "";
-
-    position: absolute;
-
-    inset: 0;
-
-    z-index: 2;
-
-    background:
-        linear-gradient(
-            to top,
-            rgba(0, 0, 0, 0.58),
-            rgba(0, 0, 0, 0.08) 55%,
-            transparent
-        );
-
-    opacity: 0.65;
-
-    pointer-events: none;
-
-    transition:
-        opacity 0.4s ease;
+    content: none;
 }
 
 
-.aces-team-card:hover
-.aces-team-image-wrap::after {
-    opacity: 0.9;
+/* =========================================================
+   REMOVE OLD RED CORNER
+========================================================= */
+
+.aces-team-image-wrap::before {
+    content: none;
 }
 
 
@@ -1611,23 +1595,22 @@
 
     object-fit: cover;
 
-    object-position: center;
+    object-position: center top;
 
-    filter: grayscale(10%);
+    filter: none;
 
     transform: scale(1);
 
     transition:
-        transform 0.65s cubic-bezier(.22, .61, .36, 1),
-        filter 0.4s ease;
+        transform 0.45s ease;
 }
 
 
 .aces-team-card:hover
 .aces-team-image {
-    transform: scale(1.055);
+    transform: scale(1.035);
 
-    filter: grayscale(0%);
+    filter: none;
 }
 
 
@@ -1648,55 +1631,20 @@
 
     color: #999999;
 
-    font-size: 12px;
+    font-size: 11px;
 
     font-weight: 600;
 
-    letter-spacing: 2px;
-}
+    letter-spacing: 1.5px;
 
-
-/* =========================================================
-   RED CORNER ACCENT
-========================================================= */
-
-.aces-team-image-wrap::before {
-    content: "";
-
-    position: absolute;
-
-    z-index: 4;
-
-    right: 0;
-    bottom: 0;
-
-    width: 45px;
-    height: 45px;
-
-    background: #bf1e2d;
-
-    clip-path:
-        polygon(
-            100% 0,
-            100% 100%,
-            0 100%
-        );
-
-    transition:
-        width 0.35s ease,
-        height 0.35s ease;
-}
-
-
-.aces-team-card:hover
-.aces-team-image-wrap::before {
-    width: 62px;
-    height: 62px;
+    text-transform: uppercase;
 }
 
 
 /* =========================================================
    IMAGE OVERLAY
+   Kept for HTML/JS compatibility,
+   but visually neutral.
 ========================================================= */
 
 .aces-team-overlay {
@@ -1704,7 +1652,7 @@
 
     z-index: 5;
 
-    inset: 0;
+    inset: auto 0 0 0;
 
     display: flex;
 
@@ -1712,7 +1660,7 @@
 
     justify-content: flex-end;
 
-    padding: 16px;
+    padding: 14px;
 
     pointer-events: none;
 }
@@ -1723,35 +1671,35 @@
 ========================================================= */
 
 .aces-team-department {
-    align-self: flex-end;
+    align-self: flex-start;
 
-    max-width: 85%;
+    max-width: 90%;
 
-    padding: 7px 11px;
+    padding: 5px 9px;
 
-    background: #bf1e2d;
+    background: rgba(191, 30, 45, 0.95);
 
     color: #ffffff;
 
-    font-size: 9px;
+    font-size: 8px;
 
     line-height: 1.4;
 
     font-weight: 600;
 
-    letter-spacing: 0.9px;
+    letter-spacing: 0.8px;
 
     text-transform: uppercase;
 
-    border-radius: 3px;
+    border-radius: 2px;
 
     opacity: 0;
 
-    transform: translateY(12px);
+    transform: translateY(8px);
 
     transition:
-        opacity 0.35s ease,
-        transform 0.35s ease;
+        opacity 0.25s ease,
+        transform 0.25s ease;
 }
 
 
@@ -1770,6 +1718,12 @@
 .aces-team-info {
     position: relative;
 
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
     padding: 20px 20px 18px;
 
     background: #ffffff;
@@ -1777,10 +1731,10 @@
 
 
 /* =========================================================
-   NAME ROW
+   TOGGLE BUTTON
 ========================================================= */
 
-.aces-team-name-wrap {
+.aces-team-toggle {
     display: flex;
 
     align-items: center;
@@ -1788,6 +1742,44 @@
     justify-content: space-between;
 
     gap: 12px;
+
+    width: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    background: none;
+
+    font-family: inherit;
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+
+.aces-team-toggle:disabled {
+    cursor: default;
+}
+
+
+.aces-team-toggle:focus-visible {
+    outline: 2px solid #bf1e2d;
+
+    outline-offset: 4px;
+
+    border-radius: 3px;
+}
+
+
+/* =========================================================
+   NAME
+========================================================= */
+
+.aces-team-name-wrap {
+    min-width: 0;
 }
 
 
@@ -1802,14 +1794,17 @@
 
     font-weight: 700;
 
-    color: #111111;
+    color: #181818;
 
     transition:
-        color 0.3s ease;
+        color 0.25s ease;
 }
 
 
 .aces-team-card:hover
+.aces-team-name-wrap h3,
+
+.aces-team-card.is-open
 .aces-team-name-wrap h3 {
     color: #bf1e2d;
 }
@@ -1827,26 +1822,26 @@
     align-items: center;
     justify-content: center;
 
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
 
     border: 1px solid #dddddd;
 
     border-radius: 50%;
 
-    color: #222222;
+    color: #333333;
 
-    font-size: 15px;
+    font-size: 14px;
 
     line-height: 1;
 
     transform: rotate(0deg);
 
     transition:
-        background 0.3s ease,
-        border-color 0.3s ease,
-        color 0.3s ease,
-        transform 0.3s ease;
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
 }
 
 
@@ -1862,12 +1857,32 @@
 }
 
 
+.aces-team-card.is-open
+.aces-team-arrow {
+    background: #bf1e2d;
+
+    border-color: #bf1e2d;
+
+    color: #ffffff;
+
+    transform: rotate(90deg);
+}
+
+
+.aces-team-toggle:disabled
+.aces-team-arrow {
+    opacity: 0.35;
+}
+
+
 /* =========================================================
    POSITION
 ========================================================= */
 
 .aces-team-position {
-    margin: 6px 0 0;
+    margin: 7px 0 0;
+
+    padding-right: 40px;
 
     font-size: 11px;
 
@@ -1875,7 +1890,7 @@
 
     font-weight: 500;
 
-    letter-spacing: 0.45px;
+    letter-spacing: 0.4px;
 
     color: #858585;
 
@@ -1884,7 +1899,53 @@
 
 
 /* =========================================================
-   BOTTOM ACCENT LINE
+   BIO
+========================================================= */
+
+.aces-team-bio {
+    display: grid;
+
+    grid-template-rows: 0fr;
+
+    opacity: 0;
+
+    transition:
+        grid-template-rows 0.35s ease,
+        opacity 0.25s ease;
+}
+
+
+.aces-team-card.is-open
+.aces-team-bio {
+    grid-template-rows: 1fr;
+
+    opacity: 1;
+}
+
+
+.aces-team-bio p {
+    overflow: hidden;
+
+    min-height: 0;
+
+    margin: 14px 0 0;
+
+    padding-top: 14px;
+
+    border-top: 1px solid #eeeeee;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+    font-weight: 400;
+
+    color: #707070;
+}
+
+
+/* =========================================================
+   BOTTOM ACCENT
 ========================================================= */
 
 .aces-team-info::after {
@@ -1892,22 +1953,27 @@
 
     display: block;
 
-    width: 0;
+    width: 35px;
 
     height: 2px;
 
-    margin-top: 15px;
+    margin-top: auto;
+
+    padding-top: 0;
 
     background: #bf1e2d;
 
     transition:
-        width 0.4s cubic-bezier(.22, .61, .36, 1);
+        width 0.3s ease;
 }
 
 
 .aces-team-card:hover
+.aces-team-info::after,
+
+.aces-team-card.is-open
 .aces-team-info::after {
-    width: 100%;
+    width: 70px;
 }
 
 
@@ -1955,7 +2021,7 @@
 
 
     .aces-team-image-wrap {
-        height: 285px;
+        height: 300px;
     }
 
 
@@ -1973,24 +2039,24 @@
 @media (max-width: 1100px) {
 
     .aces-team-section {
-        padding-top: 85px;
-        padding-bottom: 85px;
+        padding-top: 80px;
+        padding-bottom: 80px;
     }
 
 
     .aces-team-header {
         grid-template-columns: 1fr;
 
-        gap: 22px;
+        gap: 20px;
 
-        margin-bottom: 45px;
+        margin-bottom: 42px;
     }
 
 
     .aces-team-intro {
         margin-left: 0;
 
-        max-width: 650px;
+        max-width: 680px;
     }
 
 
@@ -2002,19 +2068,8 @@
     }
 
 
-    .aces-team-card:nth-child(2),
-    .aces-team-card:nth-child(4) {
-        margin-top: 0;
-    }
-
-
-    .aces-team-card:nth-child(3n + 2) {
-        margin-top: 30px;
-    }
-
-
     .aces-team-image-wrap {
-        height: 280px;
+        height: 290px;
     }
 
 }
@@ -2027,15 +2082,15 @@
 @media (max-width: 800px) {
 
     .aces-team-section {
-        padding: 75px 30px;
+        padding: 70px 30px;
     }
 
 
     .aces-team-heading h2 {
         font-size:
-            clamp(40px, 8vw, 45px);
+            clamp(38px, 8vw, 45px);
 
-        letter-spacing: -1.7px;
+        letter-spacing: -1.5px;
     }
 
 
@@ -2043,32 +2098,27 @@
         grid-template-columns:
             repeat(2, minmax(0, 1fr));
 
-        gap: 22px 18px;
-    }
-
-
-    .aces-team-card:nth-child(3n + 2) {
-        margin-top: 0;
-    }
-
-
-    .aces-team-card:nth-child(even) {
-        margin-top: 30px;
+        gap: 20px;
     }
 
 
     .aces-team-image-wrap {
-        height: 260px;
+        height: 280px;
     }
 
 
     .aces-team-info {
-        padding: 18px 17px 16px;
+        padding: 18px 17px 17px;
     }
 
 
     .aces-team-name-wrap h3 {
         font-size: 16px;
+    }
+
+
+    .aces-team-position {
+        font-size: 10px;
     }
 
 }
@@ -2081,12 +2131,12 @@
 @media (max-width: 600px) {
 
     .aces-team-section {
-        padding: 65px 20px;
+        padding: 60px 20px;
     }
 
 
     .aces-team-header {
-        margin-bottom: 38px;
+        margin-bottom: 35px;
     }
 
 
@@ -2099,11 +2149,11 @@
 
     .aces-team-heading h2 {
         font-size:
-            clamp(37px, 12vw, 40px);
+            clamp(34px, 11vw, 40px);
 
         line-height: 1;
 
-        letter-spacing: -1.4px;
+        letter-spacing: -1.2px;
     }
 
 
@@ -2117,17 +2167,12 @@
     .aces-team-grid {
         grid-template-columns: 1fr;
 
-        gap: 28px;
-    }
-
-
-    .aces-team-card:nth-child(even) {
-        margin-top: 0;
+        gap: 25px;
     }
 
 
     .aces-team-image-wrap {
-        height: 300px;
+        height: 330px;
     }
 
 
@@ -2147,8 +2192,8 @@
 
 
     .aces-team-arrow {
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
     }
 
 }
@@ -2172,7 +2217,7 @@
 
 
     .aces-team-image-wrap {
-        height: 275px;
+        height: 300px;
     }
 
 
@@ -2192,17 +2237,17 @@
 
     .aces-team-card,
     .aces-team-image,
-    .aces-team-image-wrap::before,
-    .aces-team-image-wrap::after,
     .aces-team-department,
     .aces-team-arrow,
-    .aces-team-info::after {
+    .aces-team-info::after,
+    .aces-team-bio {
         transition: none;
     }
 
 }
 
-/* =========================================================
+
+/*======================================================
    ACES CONTACT SECTION
 ========================================================= */
 

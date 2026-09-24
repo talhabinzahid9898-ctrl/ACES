@@ -1881,6 +1881,438 @@ document.addEventListener("DOMContentLoaded", () => {
 // })();
 
 // Teams Section 
+// document.addEventListener("DOMContentLoaded", () => {
+
+//     const teamGrid =
+//         document.getElementById("aces-team-grid");
+
+
+//     if (!teamGrid) {
+//         return;
+//     }
+
+
+//     /* =====================================================
+//        API
+//     ===================================================== */
+
+//     const API_URL = "/api/teams";
+
+
+//     /* =====================================================
+//        LOAD TEAM
+//     ===================================================== */
+
+//     async function loadTeam() {
+
+//         try {
+
+//             teamGrid.innerHTML = `
+//                 <div class="aces-team-loading">
+//                     Loading team...
+//                 </div>
+//             `;
+
+
+//             const response =
+//                 await fetch(API_URL);
+
+
+//             if (!response.ok) {
+
+//                 throw new Error(
+//                     `HTTP Error ${response.status}`
+//                 );
+
+//             }
+
+
+//             const result =
+//                 await response.json();
+
+
+//             /* =================================================
+//                SUPPORT COMMON API RESPONSE FORMATS
+//             ================================================= */
+
+//             let teamData = [];
+
+
+//             if (Array.isArray(result)) {
+
+//                 teamData = result;
+
+//             }
+
+//             else if (
+//                 Array.isArray(result.team)
+//             ) {
+
+//                 teamData = result.team;
+
+//             }
+
+//             else if (
+//                 Array.isArray(result.data)
+//             ) {
+
+//                 teamData = result.data;
+
+//             }
+
+//             else if (
+//                 Array.isArray(result.rows)
+//             ) {
+
+//                 teamData = result.rows;
+
+//             }
+
+
+//             /* =================================================
+//                REMOVE INVALID RECORDS
+//             ================================================= */
+
+//             teamData =
+//                 teamData.filter(
+//                     member =>
+//                         member &&
+//                         typeof member === "object"
+//                 );
+
+
+//             /* =================================================
+//                SORT BY BACKEND ORDER
+//             ================================================= */
+
+//             teamData.sort(
+//                 (a, b) => {
+
+//                     const orderA =
+//                         Number(
+//                             a.order ??
+//                             a.display_order ??
+//                             a.sort_order ??
+//                             999999
+//                         );
+
+
+//                     const orderB =
+//                         Number(
+//                             b.order ??
+//                             b.display_order ??
+//                             b.sort_order ??
+//                             999999
+//                         );
+
+
+//                     return orderA - orderB;
+
+//                 }
+//             );
+
+
+//             /* =================================================
+//                EMPTY STATE
+//             ================================================= */
+
+//             if (
+//                 teamData.length === 0
+//             ) {
+
+//                 teamGrid.innerHTML = `
+//                     <div class="aces-team-empty">
+//                         No team members available.
+//                     </div>
+//                 `;
+
+//                 return;
+
+//             }
+
+
+//             /* =================================================
+//                RENDER TEAM
+//             ================================================= */
+
+//             teamGrid.innerHTML =
+//                 teamData
+//                     .map(
+//                         (member, index) =>
+//                             createTeamCard(
+//                                 member,
+//                                 index
+//                             )
+//                     )
+//                     .join("");
+
+
+//         }
+
+//         catch (error) {
+
+//             console.error(
+//                 "Team API Error:",
+//                 error
+//             );
+
+
+//             teamGrid.innerHTML = `
+//                 <div class="aces-team-error">
+//                     Unable to load team members at the moment.
+//                 </div>
+//             `;
+
+//         }
+
+//     }
+
+
+//     /* =====================================================
+//        CREATE TEAM CARD
+//     ===================================================== */
+
+//     function createTeamCard(
+//         member,
+//         index
+//     ) {
+
+//         /* =================================================
+//            BACKEND FIELDS
+//         ================================================= */
+
+//         const image =
+//             member.image ||
+//             member.image_url ||
+//             member.imageUrl ||
+//             "";
+
+
+//         const name =
+//             member.name ||
+//             "Team Member";
+
+
+//         const position =
+//             member.position ||
+//             "";
+
+
+//         const department =
+//             member.department ||
+//             "";
+
+
+
+//         /* =================================================
+//            ESCAPE VALUES
+//         ================================================= */
+
+//         const safeImage =
+//             escapeAttribute(
+//                 image
+//             );
+
+
+//         const safeName =
+//             escapeHTML(
+//                 name
+//             );
+
+
+//         const safePosition =
+//             escapeHTML(
+//                 position
+//             );
+
+
+//         const safeDepartment =
+//             escapeHTML(
+//                 department
+//             );
+
+
+//         /* =================================================
+//            IMAGE
+//         ================================================= */
+
+//         const imageHTML =
+//             safeImage
+//                 ? `
+//                     <img
+//                         src="${safeImage}"
+//                         alt="${safeName}"
+//                         class="aces-team-image"
+//                         loading="lazy"
+//                     >
+//                   `
+//                 : `
+//                     <div
+//                         class="
+//                             aces-team-image
+//                             aces-team-image-placeholder
+//                         "
+//                     >
+//                         <span>ACES</span>
+//                     </div>
+//                   `;
+
+
+//         /* =================================================
+//            DEPARTMENT
+//         ================================================= */
+
+//         const departmentHTML =
+//             safeDepartment
+//                 ? `
+//                     <span class="aces-team-department">
+//                         ${safeDepartment}
+//                     </span>
+//                   `
+//                 : "";
+
+
+//         /* =================================================
+//            POSITION
+//         ================================================= */
+
+//         const positionHTML =
+//             safePosition
+//                 ? `
+//                     <p class="aces-team-position">
+//                         ${safePosition}
+//                     </p>
+//                   `
+//                 : "";
+
+
+//         /* =================================================
+//            RETURN CARD
+//         ================================================= */
+
+//         return `
+//             <article class="aces-team-card">
+
+//                 <div class="aces-team-image-wrap">
+
+//                     <!-- ORDER NUMBER -->
+
+
+
+//                     <!-- TEAM IMAGE -->
+
+//                     ${imageHTML}
+
+
+//                     <!-- IMAGE OVERLAY -->
+
+//                     <div class="aces-team-overlay">
+
+//                         ${departmentHTML}
+
+//                     </div>
+
+//                 </div>
+
+
+//                 <!-- TEAM INFORMATION -->
+
+//                 <div class="aces-team-info">
+
+//                     <div class="aces-team-name-wrap">
+
+//                         <h3>
+//                             ${safeName}
+//                         </h3>
+
+
+//                         <span class="aces-team-arrow">
+//                             ↗
+//                         </span>
+
+//                     </div>
+
+
+//                     ${positionHTML}
+
+//                 </div>
+
+//             </article>
+//         `;
+
+//     }
+
+
+//     /* =====================================================
+//        ESCAPE HTML
+//     ===================================================== */
+
+//     function escapeHTML(value) {
+
+//         return String(value)
+//             .replace(
+//                 /&/g,
+//                 "&amp;"
+//             )
+//             .replace(
+//                 /</g,
+//                 "&lt;"
+//             )
+//             .replace(
+//                 />/g,
+//                 "&gt;"
+//             )
+//             .replace(
+//                 /"/g,
+//                 "&quot;"
+//             )
+//             .replace(
+//                 /'/g,
+//                 "&#039;"
+//             );
+
+//     }
+
+
+//     /* =====================================================
+//        ESCAPE IMAGE ATTRIBUTE
+//     ===================================================== */
+
+//     function escapeAttribute(value) {
+
+//         return String(value)
+//             .replace(
+//                 /&/g,
+//                 "&amp;"
+//             )
+//             .replace(
+//                 /"/g,
+//                 "&quot;"
+//             )
+//             .replace(
+//                 /'/g,
+//                 "&#039;"
+//             )
+//             .replace(
+//                 /</g,
+//                 "&lt;"
+//             )
+//             .replace(
+//                 />/g,
+//                 "&gt;"
+//             );
+
+//     }
+
+
+//     /* =====================================================
+//        START
+//     ===================================================== */
+
+//     loadTeam();
+
+// });
+
 document.addEventListener("DOMContentLoaded", () => {
 
     const teamGrid =
@@ -2103,6 +2535,11 @@ document.addEventListener("DOMContentLoaded", () => {
             "";
 
 
+        const bio =
+            member.bio ||
+            "";
+
+
 
         /* =================================================
            ESCAPE VALUES
@@ -2129,6 +2566,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const safeDepartment =
             escapeHTML(
                 department
+            );
+
+
+        const safeBio =
+            escapeHTML(
+                bio
             );
 
 
@@ -2187,6 +2630,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         /* =================================================
+           BIO (collapsed by default, toggled open)
+        ================================================= */
+
+        const bioHTML =
+            safeBio
+                ? `
+                    <div class="aces-team-bio">
+                        <p>${safeBio}</p>
+                    </div>
+                  `
+                : "";
+
+
+        /* =================================================
            RETURN CARD
         ================================================= */
 
@@ -2194,10 +2651,6 @@ document.addEventListener("DOMContentLoaded", () => {
             <article class="aces-team-card">
 
                 <div class="aces-team-image-wrap">
-
-                    <!-- ORDER NUMBER -->
-
-
 
                     <!-- TEAM IMAGE -->
 
@@ -2219,21 +2672,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <div class="aces-team-info">
 
-                    <div class="aces-team-name-wrap">
+                    <button
+                        type="button"
+                        class="aces-team-toggle"
+                        aria-expanded="false"
+                        ${safeBio ? "" : "disabled"}
+                    >
 
-                        <h3>
-                            ${safeName}
-                        </h3>
+                        <span class="aces-team-name-wrap">
+
+                            <h3>
+                                ${safeName}
+                            </h3>
+
+                        </span>
 
 
                         <span class="aces-team-arrow">
                             ↗
                         </span>
 
-                    </div>
+                    </button>
 
 
                     ${positionHTML}
+
+                    ${bioHTML}
 
                 </div>
 
@@ -2241,6 +2705,53 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
 
     }
+
+
+    /* =====================================================
+       TOGGLE BIO (event delegation — grid is re-rendered)
+    ===================================================== */
+
+    teamGrid.addEventListener(
+        "click",
+        (event) => {
+
+            const toggle =
+                event.target.closest(
+                    ".aces-team-toggle"
+                );
+
+
+            if (!toggle) {
+                return;
+            }
+
+
+            const card =
+                toggle.closest(
+                    ".aces-team-card"
+                );
+
+
+            if (!card) {
+                return;
+            }
+
+
+            const isOpen =
+                card.classList.toggle(
+                    "is-open"
+                );
+
+
+            toggle.setAttribute(
+                "aria-expanded",
+                isOpen
+                    ? "true"
+                    : "false"
+            );
+
+        }
+    );
 
 
     /* =====================================================
@@ -2312,3 +2823,65 @@ document.addEventListener("DOMContentLoaded", () => {
     loadTeam();
 
 });
+
+// Contact Form
+
+const contactForm = document.querySelector(".contact-form");
+
+if (contactForm) {
+    contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const submitButton = contactForm.querySelector(".contact-submit-btn");
+
+        const formData = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            subject: document.getElementById("subject").value.trim(),
+            message: document.getElementById("message").value.trim()
+        };
+
+        // Basic validation
+        if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+            alert("Please fill in all required fields.");
+            return;
+        }
+
+        try {
+            submitButton.disabled = true;
+            submitButton.textContent = "Sending...";
+
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to send your message.");
+            }
+
+            alert("Your query has been sent successfully. We will contact you shortly.");
+
+            contactForm.reset();
+
+        } catch (error) {
+            console.error("Contact form error:", error);
+
+            alert(
+                error.message ||
+                "Something went wrong. Please try again later."
+            );
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Send query";
+        }
+    });
+}
+
