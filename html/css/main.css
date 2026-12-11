@@ -1,16 +1,21 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Inter:wght@400&display=swap');
+
 @import url(aos.css);
 @import url(swiper-bundle.css);
 @import url(animsition.min.css);
 @import url(jquery.pagepiling.css);
 @import url(jquery.fancybox.css);
+
 /*-------------------------------------------------------------------------------
   1. Global
 -------------------------------------------------------------------------------*/
+
 /* 1.1 General */
 html,
 body {
   overflow: visible;
-  scrollbar-width: none;      
+  scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
@@ -24,7 +29,7 @@ html {
 }
 
 html::-webkit-scrollbar {
-  display: none;             
+  display: none;
 }
 
 *,
@@ -43,7 +48,9 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  font-family: "Poppins", "Arial", sans-serif;
+
+  /* SECONDARY TYPEFACE */
+  font-family: "Inter", sans-serif;
   font-size: 16px;
   line-height: 1.625;
   color: #787878;
@@ -62,7 +69,8 @@ a {
   text-decoration: none;
 }
 
-a:hover, a:focus {
+a:hover,
+a:focus {
   text-decoration: none;
 }
 
@@ -70,6 +78,7 @@ a:hover, a:focus {
   0% {
     transform: rotate(0);
   }
+
   100% {
     transform: rotate(-360deg);
   }
@@ -79,9 +88,11 @@ a:hover, a:focus {
   0% {
     transform: translateX(0);
   }
+
   50% {
     transform: translateX(3px);
   }
+
   100% {
     transform: translateX(0);
   }
@@ -99,13 +110,16 @@ a:hover, a:focus {
   bottom: -30px;
   transform: translateX(-50%);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   cursor: pointer;
   border: none;
   background-color: #ffffff;
   transition: color 0.3s ease;
+
+  /* PRIMARY TYPEFACE */
+  font-family: "Montserrat", sans-serif;
 }
 
 @media (min-width: 576px) {
@@ -141,7 +155,7 @@ a:hover, a:focus {
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3e%3cpath d='M58.7 10.7H5.3C2.4 10.7 0 13.1 0 16v32c0 2.9 2.4 5.3 5.3 5.3h53.3c2.9 0 5.3-2.4 5.3-5.3V16c.1-2.9-2.3-5.3-5.2-5.3zm0 35.7L40.5 29.3l18.1-10.9v28zM28.3 32.3c1.1.8 2.4 1.1 3.7 1.1 1.3 0 2.7-.3 3.7-1.1L52.5 48H10.7l17.1-16 .5.3zm24-16.3L33.1 27.7c-.5.3-1.3.3-1.9 0L11.7 16h40.6zM23.2 29.1L5.3 45.9V18.4l17.9 10.7z'/%3e%3c/svg%3e ");
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3e%3cpath d='M58.7 10.7H5.3C2.4 10.7 0 13.1 0 16v32c0 2.9 2.4 5.3 5.3 5.3h53.3c2.9 0 5.3-2.4 5.3-5.3V16c.1-2.9-2.3-5.3-5.2-5.3zm0 35.7L40.5 29.3l18.1-10.9v28zM28.3 32.3c1.1.8 2.4 1.1 3.7 1.1 1.3 0 2.7-.3 3.7-1.1L52.5 48H10.7l17.1-16 .5.3zm24-16.3L33.1 27.7c-.5.3-1.3.3-1.9 0L11.7 16h40.6zM23.2 29.1L5.3 45.9V18.4l17.9 10.7z'/%3e%3c/svg%3e");
   background-repeat: no-repeat;
   background-position: 50% 50%;
   background-size: 24px auto;
@@ -169,9 +183,12 @@ a:hover, a:focus {
   background-color: #ffffff;
   box-sizing: border-box;
   transition: border-color 0.3s ease;
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
 }
 
 .custom-input::placeholder {
+  font-family: "Inter", sans-serif;
   font-size: 16px;
   opacity: 0.5;
 }
@@ -188,19 +205,24 @@ input[type="search"] {
   width: 100%;
   padding: 16px 50px 16px 25px;
   border: 1px solid #c9c9c9;
-  background: #ffffff url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3e%3cpath d='M62.9 56.5l-17-13.8c7.2-9.9 6.1-23.7-2.7-32.5C38.4 5.3 32 2.7 25.3 2.7s-13 2.6-17.8 7.4S0 21.3 0 28s2.7 13.1 7.5 17.9c5.1 5.1 11.5 7.5 17.9 7.5 6.1 0 12.3-2.1 17.1-6.7l17.3 14.1c.5.5 1.1.5 1.6.5.8 0 1.6-.3 2.1-1.1.8-1 .8-2.6-.6-3.7zM25.3 48c-5.3 0-10.4-2.1-14.1-5.9-3.7-3.7-5.9-8.8-5.9-14.1s2.1-10.4 5.9-14.1S20 8 25.3 8s10.4 2.1 14.1 5.9 5.9 8.8 5.9 14.1-2.1 10.4-5.9 14.1c-3.7 3.8-8.7 5.9-14.1 5.9z'/%3e%3c/svg%3e ") no-repeat calc(100% - 30px) center;
+  background: #ffffff url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3e%3cpath d='M62.9 56.5l-17-13.8c7.2-9.9 6.1-23.7-2.7-32.5C38.4 5.3 32 2.7 25.3 2.7s-13 2.6-17.8 7.4S0 21.3 0 28s2.7 13.1 7.5 17.9c5.1 5.1 11.5 7.5 17.9 7.5 6.1 0 12.3-2.1 17.1-6.7l17.3 14.1c.5.5 1.1.5 1.6.5.8 0 1.6-.3 2.1-1.1.8-1 .8-2.6-.6-3.7zM25.3 48c-5.3 0-10.4-2.1-14.1-5.9-3.7-3.7-5.9-8.8-5.9-14.1s2.1-10.4 5.9-14.1S20 8 25.3 8s10.4 2.1 14.1 5.9 5.9 8.8 5.9 14.1-2.1 10.4-5.9 14.1c-3.7 3.8-8.7 5.9-14.1 5.9z'/%3e%3c/svg%3e") no-repeat calc(100% - 30px) center;
   background-size: 13px;
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.3s ease;
+
+  /* SECONDARY TYPEFACE */
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
 }
 
-input[type="search"]:hover, input[type="search"]:focus {
+input[type="search"]:hover,
+input[type="search"]:focus {
   border-color: #000000;
 }
 
 input[type="search"]::placeholder {
-  font-family: "Poppins", "Arial", sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 16px;
   color: #767676;
   opacity: 1;
@@ -218,6 +240,8 @@ textarea.custom-input {
 .slide-counter {
   font-size: 24px;
   line-height: 24px;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
 }
 
 @media (min-width: 992px) {
@@ -253,6 +277,7 @@ textarea.custom-input {
   .arrow-square:hover {
     background-color: transparent;
   }
+
   .arrow-square:hover svg {
     fill: #ffffff;
   }
@@ -311,10 +336,66 @@ textarea.custom-input {
   transition: background-color 0.3s ease;
 }
 
-/* 1.2  Typography */
+/*-------------------------------------------------------------------------------
+  1.2 Typography
+-------------------------------------------------------------------------------*/
+
+/* Primary Typeface: Montserrat Bold */
+@font-face {
+  font-family: "Montserrat";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Secondary Typeface: Inter Regular */
+@font-face {
+  font-family: "Inter";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* PRIMARY FONT: Headings, Navigation, Buttons */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.heading,
+.section-title,
+.title,
+button,
+.btn,
+nav a,
+.nav-link {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+}
+
+/* SECONDARY FONT: Body text and general content */
+p,
+span,
+li,
+label,
+input,
+textarea,
+select,
+small,
+.description,
+.content,
+body {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+}
+
+/* Existing local fonts retained for compatibility with older components */
+
 @font-face {
   font-family: "Gilroy";
-  src: url("../fonts/gilroy-bold.woff2") format("woff2"), url("../fonts/gilroy-bold.woff") format("woff");
+  src: url("../fonts/gilroy-bold.woff2") format("woff2"),
+       url("../fonts/gilroy-bold.woff") format("woff");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -322,7 +403,8 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Gilroy";
-  src: url("../fonts/gilroy-regular.woff2") format("woff2"), url("../fonts/gilroy-regular.woff") format("woff");
+  src: url("../fonts/gilroy-regular.woff2") format("woff2"),
+       url("../fonts/gilroy-regular.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -330,7 +412,8 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Gilroy";
-  src: url("../fonts/gilroy-regularitalic.woff2") format("woff2"), url("../fonts/gilroy-regularitalic.woff") format("woff");
+  src: url("../fonts/gilroy-regularitalic.woff2") format("woff2"),
+       url("../fonts/gilroy-regularitalic.woff") format("woff");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
@@ -338,7 +421,8 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Swansea";
-  src: url("../fonts/swansea.woff2") format("woff2"), url("../fonts/swansea.woff") format("woff");
+  src: url("../fonts/swansea.woff2") format("woff2"),
+       url("../fonts/swansea.woff") format("woff");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -346,7 +430,8 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Swansea";
-  src: url("../fonts/swansea-bold.woff2") format("woff2"), url("../fonts/swansea-bold.woff") format("woff");
+  src: url("../fonts/swansea-bold.woff2") format("woff2"),
+       url("../fonts/swansea-bold.woff") format("woff");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -354,7 +439,8 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Gilroy";
-  src: url("../fonts/gilroy-semibold.woff2") format("woff2"), url("../fonts/gilroy-semibold.woff") format("woff");
+  src: url("../fonts/gilroy-semibold.woff2") format("woff2"),
+       url("../fonts/gilroy-semibold.woff") format("woff");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -362,15 +448,18 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Gilroy";
-  src: url("../fonts/gilroy-semibolditalic.woff2") format("woff2"), url("../fonts/gilroy-semibolditalic.woff") format("woff");
+  src: url("../fonts/gilroy-semibolditalic.woff2") format("woff2"),
+       url("../fonts/gilroy-semibolditalic.woff") format("woff");
   font-weight: 600;
   font-style: italic;
   font-display: swap;
 }
 
+/* Old Poppins font files retained if other stylesheets use them */
+
 @font-face {
   font-family: "Poppins";
-  src: url("../fonts/poppins-regular.woff2") format("woff2"), url("../fonts/poppins-regular.woff") format("woff");
+  src: url("../fonts/poppins-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -378,7 +467,7 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Poppins";
-  src: url("../fonts/poppins-medium.woff2") format("woff2"), url("../fonts/poppins-medium.woff") format("woff");
+  src: url("../fonts/poppins-medium.woff2") format("woff");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -386,7 +475,7 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Poppins";
-  src: url("../fonts/poppins-semibold.woff2") format("woff2"), url("../fonts/poppins-semibold.woff") format("woff");
+  src: url("../fonts/poppins-semibold.woff2") format("woff");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -394,13 +483,16 @@ textarea.custom-input {
 
 @font-face {
   font-family: "Poppins";
-  src: url("../fonts/poppins-bold.woff2") format("woff2"), url("../fonts/poppins-bold.woff") format("woff");
+  src: url("../fonts/poppins-bold.woff2") format("woff");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-/* 1.3 Utils */
+/*-------------------------------------------------------------------------------
+  1.3 Utils
+-------------------------------------------------------------------------------*/
+
 .visually-hidden {
   position: absolute;
   overflow: hidden;
@@ -1457,8 +1549,8 @@ textarea.custom-input {
 }
 
 .Aces_logo img {
-    width: 150px;
-    height: auto;
+    width: 120px;
+    height: 120px;
     display: block;
     object-fit: contain;
 }
@@ -1794,6 +1886,13 @@ textarea.custom-input {
 
         padding: 0 25px;
     }
+
+    .Aces_logo img {
+    width: 50px;
+    height: 50px;
+    display: block;
+    object-fit: contain;
+}
 
 
     .logo-mark {
@@ -4457,6 +4556,7 @@ textarea.custom-input {
     font-size: 11px;
     line-height: 1.65;
 
+
     font-weight: 400;
 
     color: #777777;
@@ -4464,11 +4564,11 @@ textarea.custom-input {
     display: -webkit-box;
 
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 7;
 
     overflow: hidden;
 
-    max-height: calc(11px * 1.65 * 4);
+    max-height: calc(11px * 1.65 * 7);
 
     transition:
         max-height 0.35s ease;
@@ -6541,12 +6641,9 @@ body.pj-modal-open {
     font-family: "Poppins", Arial, sans-serif;
     overflow: hidden;
 }
-
 .partners-section *,
 .partners-section *::before,
-.partners-section *::after {
-    box-sizing: border-box;
-}
+.partners-section *::after { box-sizing: border-box; }
 
 .partners-container {
     width: calc(100% - 80px);
@@ -6554,308 +6651,146 @@ body.pj-modal-open {
     margin: 0 auto;
 }
 
-@media (min-width: 1400px) {
-
-    .partners-section {
-        padding-left: 30px;
-        padding-right: 30px;
-    }
-
-    .partners-container {
-        max-width: 1250px;
-    }
-}
-
-
-/* =========================================================
-   HEADER
-========================================================= */
-
-.partners-header {
-    max-width: 560px;
-    margin: 0 auto 50px;
-    text-align: center;
-}
-
+/* Header */
+.partners-header { max-width: 560px; margin: 0 auto 50px; text-align: center; }
 .partners-label {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-
     margin-bottom: 12px;
-
     color: #bf1e2d;
-
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
 }
-
-.partners-label span {
-    display: block;
-    width: 20px;
-    height: 2px;
-    flex-shrink: 0;
-    background: #bf1e2d;
-}
-
+.partners-label span { width: 20px; height: 2px; flex-shrink: 0; background: #bf1e2d; }
 .partners-heading {
     margin: 0 0 14px;
-
     font-size: clamp(26px, 2.6vw, 34px);
     font-weight: 800;
     line-height: 1.25;
     letter-spacing: -0.5px;
-
     color: #111111;
 }
-
-.partners-heading span{
-  color: #bf1e2d ;
-}
-
+.partners-heading span { color: #bf1e2d; }
 .partners-intro {
     max-width: 480px;
     margin: 0 auto;
-
     font-size: 13.5px;
-    font-weight: 400;
     line-height: 1.75;
-
-    color: #8a8a8a;
+    color: #707070;
 }
 
-
-/* =========================================================
-   SLIDER WRAPPER
-========================================================= */
-
-.partners-slider-wrap {
-    width: 100%;
-}
-
+/* Slider */
+.partners-slider-wrap { width: 100%; }
 .partners-slider {
     width: 100%;
-
     display: flex;
     align-items: center;
-    gap: 60px;
-
+    gap: 20px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
-
-    padding: 10px 4px 10px;
-
+    scroll-padding-inline: 4px;
+    padding: 10px 4px;
     cursor: grab;
     user-select: none;
-
     scrollbar-width: none;
 }
-
-.partners-slider::-webkit-scrollbar {
-    display: none;
-}
-
+.partners-slider::-webkit-scrollbar { display: none; }
 .partners-slider.dragging {
     cursor: grabbing;
     scroll-behavior: auto;
+    scroll-snap-type: none;
 }
 
-
-/* =========================================================
-   PARTNER LOGO
-========================================================= */
-
+/* Logo cards: all the same size, 5 per view */
 .partner-logo {
-    flex: 0 0 auto;
-    width: 160px;
-
+    flex: 0 0 calc((100% - 80px) / 5);
+    min-width: 0;
+    height: 140px;
+    padding: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-
+    background: #ffffff;
+    border: 1px solid #ececf1;
+    border-radius: 12px;
     scroll-snap-align: start;
-
-    opacity: 0.85;
-
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition: border-color 0.3s ease, transform 0.3s ease;
 }
-
-.partner-logo:hover {
-    opacity: 1;
-    transform: translateY(-3px);
-}
-
+.partner-logo:hover { transform: translateY(-3px); }
 .partner-logo img {
-    max-width: 100%;
-    max-height: 55px;
-    width: auto;
-    height: auto;
-
-    object-fit: contain;
-
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;   /* never stretches or crops */
     pointer-events: none;
 }
 
-
-/* =========================================================
-   DOTS
-========================================================= */
-
+/* Dots */
 .partners-dots {
     display: flex;
-    align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-
     gap: 8px;
-
     margin-top: 40px;
 }
-
 .partners-dot {
     width: 7px;
     height: 7px;
-
+    padding: 0;
     border: none;
     border-radius: 50%;
     background: #d9d9e3;
-
-    padding: 0;
     cursor: pointer;
-
     transition: background 0.3s ease, transform 0.3s ease;
 }
+.partners-dot:hover { background: #a9a9bb; }
+.partners-dot.active { background: #bf1e2d; transform: scale(1.3); }
 
-.partners-dot:hover {
-    background: #a9a9bb;
+/* Large screens */
+@media (min-width: 1400px) {
+    .partners-section { padding-left: 30px; padding-right: 30px; }
+    .partners-container { max-width: 1250px; }
 }
 
-.partners-dot.active {
-    background: #bf1e2d;
-    transform: scale(1.3);
-}
-
-
-/* =========================================================
-   LARGE TABLET
-========================================================= */
-
-@media (max-width: 1150px) {
-
-    .partners-slider {
-        gap: 45px;
-    }
-
+/* Small laptop: 4 per view */
+@media (max-width: 1024px) {
     .partner-logo {
-        width: 135px;
-    }
-
-    .partner-logo img {
-        max-height: 48px;
+        flex-basis: calc((100% - 60px) / 4);
+        height: 125px;
     }
 }
 
-
-/* =========================================================
-   TABLET
-========================================================= */
-
+/* Tablet: 3 per view */
 @media (max-width: 850px) {
-
-    .partners-section {
-        padding: 75px 25px;
-    }
-
-    .partners-header {
-        margin-bottom: 40px;
-    }
-
-    .partners-slider {
-        gap: 35px;
-    }
-
+    .partners-section { padding: 75px 25px; }
+    .partners-header { margin-bottom: 40px; }
     .partner-logo {
-        width: 120px;
-    }
-
-    .partner-logo img {
-        max-height: 42px;
+        flex-basis: calc((100% - 40px) / 3);
+        height: 120px;
     }
 }
 
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
+/* Mobile: 2 per view */
 @media (max-width: 600px) {
-
-    .partners-section {
-        padding: 45px 20px;
-    }
-
-    .partners-container {
-        width: calc(100% - 40px);
-    }
-
-    .partners-header {
-        margin-bottom: 32px;
-    }
-
-    .partners-label {
-        font-size: 10px;
-        letter-spacing: 1.6px;
-    }
-
-    .partners-heading {
-        font-size: clamp(22px, 6vw, 26px);
-    }
-
-    .partners-intro {
-        font-size: 12.5px;
-        line-height: 1.7;
-    }
-
-    .partners-slider {
-        gap: 30px;
-    }
-
+    .partners-section { padding: 45px 20px; }
+    .partners-container { width: 100%; }
+    .partners-header { margin-bottom: 32px; }
+    .partners-label { font-size: 10px; letter-spacing: 1.6px; }
+    .partners-heading { font-size: clamp(22px, 6vw, 26px); }
+    .partners-intro { font-size: 12.5px; line-height: 1.7; }
+    .partners-slider { gap: 12px; }
     .partner-logo {
-        width: 100px;
+        flex-basis: calc((100% - 12px) / 2);
+        height: 110px;
+        padding: 12px;
     }
-
-    .partner-logo img {
-        max-height: 36px;
-    }
-
-    .partners-dots {
-        margin-top: 28px;
-        gap: 6px;
-    }
-
-    .partners-dot {
-        width: 6px;
-        height: 6px;
-    }
-}
-
-
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
-
-@media (max-width: 420px) {
-
-    .partner-logo {
-        width: 88px;
-    }
-
-    .partner-logo img {
-        max-height: 32px;
-    }
+    .partners-dots { margin-top: 28px; gap: 6px; }
+    .partners-dot { width: 6px; height: 6px; }
 }
 
 /* =========================================================

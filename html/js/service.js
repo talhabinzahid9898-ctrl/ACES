@@ -1,1045 +1,212 @@
 // Services Section
 document.addEventListener("DOMContentLoaded", () => {
 
-    const servicesGrid =
-        document.getElementById("services-grid");
+    const servicesGrid = document.getElementById("services-grid");
+    if (!servicesGrid) return;
 
-    if (!servicesGrid) {
-        return;
-    }
-
-
-    /* =====================================================
-       CONFIGURATION
-    ===================================================== */
+    /* ================= CONFIGURATION ================= */
 
     const API_URL = "/api/services";
+    const SERVICE_PAGE = "services.html";   // change if your page has another name
+    const HOME_SERVICE_LIMIT = 8;           // cards shown on home page
+    const HOME_CATEGORY_LIMIT = 5;          // categories shown on home page
 
-    /*
-       Public service page.
-       Change only this filename if your page has
-       another name.
-    */
-    const SERVICE_PAGE = "services.html";
+    /* ================= PAGE DETECTION ================= */
 
-
-    /*
-       Maximum number of services shown PER CATEGORY
-       on the home page.
-    */
-    const HOME_SERVICE_LIMIT = 12;
-
-
-    /* =====================================================
-       PAGE DETECTION
-    ===================================================== */
-
-    const currentPage =
-        window.location.pathname
-            .split("/")
-            .pop()
-            .toLowerCase();
-
+    // Works for /services.html, /services and /services/
+    const pageName = (path) =>
+        path.toLowerCase().replace(/\/+$/, "").split("/").pop().replace(/\.html$/, "");
 
     const isServicePage =
-        currentPage === SERVICE_PAGE.toLowerCase();
+        pageName(window.location.pathname) === pageName(SERVICE_PAGE);
 
-
-    /* =====================================================
-       DATA
-    ===================================================== */
+    /* ================= DATA ================= */
 
     let servicesData = [];
-
     let categories = [];
-
     let selectedCategory = "all";
 
-
-    /* =====================================================
-       LOAD SERVICES FROM BACKEND
-    ===================================================== */
+    /* ================= LOAD SERVICES ================= */
 
     async function loadServices() {
-
         try {
+            servicesGrid.innerHTML = `<div class="services-loading">Loading services...</div>`;
 
-            servicesGrid.innerHTML = `
-                <div class="services-loading">
-                    Loading services...
-                </div>
-            `;
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
 
+            const result = await response.json();
 
-            const response =
-                await fetch(API_URL);
+            // Supports [..], {services}, {data} or {rows}
+            const list = [result, result.services, result.data, result.rows]
+                .find(Array.isArray) || [];
 
+            servicesData = list.filter(s => s && typeof s === "object");
 
-            if (!response.ok) {
-
-                throw new Error(
-                    `HTTP Error ${response.status}`
-                );
-
-            }
-
-
-            const result =
-                await response.json();
-
-
-            /*
-               Supports these backend response formats:
-
-               1.
-               [
-                   {...},
-                   {...}
-               ]
-
-               2.
-               {
-                   services: [...]
-               }
-
-               3.
-               {
-                   data: [...]
-               }
-
-               4.
-               {
-                   rows: [...]
-               }
-            */
-
-            if (Array.isArray(result)) {
-
-                servicesData = result;
-
-            }
-
-            else if (
-                Array.isArray(result.services)
-            ) {
-
-                servicesData =
-                    result.services;
-
-            }
-
-            else if (
-                Array.isArray(result.data)
-            ) {
-
-                servicesData =
-                    result.data;
-
-            }
-
-            else if (
-                Array.isArray(result.rows)
-            ) {
-
-                servicesData =
-                    result.rows;
-
-            }
-
-            else {
-
-                servicesData = [];
-
-            }
-
-
-            /*
-               Make sure only valid objects
-               are processed.
-            */
-
-            servicesData =
-                servicesData.filter(
-                    service =>
-                        service &&
-                        typeof service === "object"
-                );
-
-
-            /* =================================================
-               GET CATEGORIES
-            ================================================= */
-
-            categories =
-                getUniqueCategories(
-                    servicesData
-                );
-
-
-            /*
-               On the service page all categories
-               are available.
-
-               On the home page only the first 3
-               categories are displayed.
-            */
+            // Last category first
+            categories = getUniqueCategories(servicesData).reverse();
 
             createCategoryNavigation();
-
-
-            /*
-               Render initial cards.
-            */
-
             renderServices();
 
-
+        } catch (error) {
+            console.error("Services API Error:", error);
+            servicesGrid.innerHTML =
+                `<div class="services-error">Unable to load services at the moment.</div>`;
         }
-
-        catch (error) {
-
-            console.error(
-                "Services API Error:",
-                error
-            );
-
-
-            servicesGrid.innerHTML = `
-                <div class="services-error">
-                    Unable to load services at the moment.
-                </div>
-            `;
-
-        }
-
     }
 
+    /* ================= FIELD HELPERS ================= */
 
-    /* =====================================================
-       GET SERVICE CATEGORY
-    ===================================================== */
+    // Returns the first field that has a value
+    const pick = (...values) => String(values.find(Boolean) || "").trim();
 
-    function getServiceCategory(service) {
+    const getCategory = (s) => pick(s.category, s.service_category, s.serviceCategory,
+        s.category_name, s.categoryName, s.type, "Other");
 
-        return (
-            service.category ||
-            service.service_category ||
-            service.serviceCategory ||
-            service.category_name ||
-            service.categoryName ||
-            service.type ||
-            "Other"
-        )
-        .toString()
-        .trim();
+    const getTitle = (s) => pick(s.title, s.name, s.service_name,
+        s.serviceName, "Untitled Service");
 
-    }
+    const getDescription = (s) => pick(s.description, s.details, s.content,
+        s.short_description, s.shortDescription);
 
+    const getId = (s, index) => s.id || s.service_id || s.serviceId || index + 1;
 
-    /* =====================================================
-       GET SERVICE TITLE
-    ===================================================== */
-
-    function getServiceTitle(service) {
-
-        return (
-            service.title ||
-            service.name ||
-            service.service_name ||
-            service.serviceName ||
-            "Untitled Service"
-        )
-        .toString()
-        .trim();
-
-    }
-
-
-    /* =====================================================
-       GET SERVICE DESCRIPTION
-    ===================================================== */
-
-    function getServiceDescription(service) {
-
-        return (
-            service.description ||
-            service.details ||
-            service.content ||
-            service.short_description ||
-            service.shortDescription ||
-            ""
-        )
-        .toString()
-        .trim();
-
-    }
-
-
-    /* =====================================================
-       GET SERVICE ID
-    ===================================================== */
-
-    function getServiceId(service, index) {
-
-        return (
-            service.id ||
-            service.service_id ||
-            service.serviceId ||
-            index + 1
-        );
-
-    }
-
-
-    /* =====================================================
-       GET SERVICE ICON
-    ===================================================== */
-
-    function getServiceIcon(service) {
-
-        return (
-            service.icon ||
-            service.icon_class ||
-            service.iconClass ||
-            ""
-        )
-        .toString()
-        .trim();
-
-    }
-
-
-    /* =====================================================
-       GET UNIQUE CATEGORIES
-    ===================================================== */
+    const getIcon = (s) => pick(s.icon, s.icon_class, s.iconClass);
 
     function getUniqueCategories(data) {
-
-        const categoryMap =
-            new Map();
-
+        const map = new Map();
 
         data.forEach(service => {
-
-            const category =
-                getServiceCategory(
-                    service
-                );
-
-
-            if (!category) {
-                return;
-            }
-
-
-            const normalized =
-                category.toLowerCase();
-
-
-            /*
-               Prevent duplicate categories.
-            */
-
-            if (
-                !categoryMap.has(
-                    normalized
-                )
-            ) {
-
-                categoryMap.set(
-                    normalized,
-                    category
-                );
-
-            }
-
+            const category = getCategory(service);
+            const key = category.toLowerCase();
+            if (category && !map.has(key)) map.set(key, category);
         });
 
-
-        return Array.from(
-            categoryMap.values()
-        );
-
+        return Array.from(map.values());
     }
 
-
-    /* =====================================================
-       CREATE CATEGORY NAVIGATION
-    ===================================================== */
+    /* ================= CATEGORY NAVIGATION ================= */
 
     function createCategoryNavigation() {
-
-        /*
-           Remove previously generated
-           category navigation.
-        */
-
-        const oldNavigation =
-            document.querySelector(
-                ".services-category-wrapper"
-            );
-
-
-        if (oldNavigation) {
-
-            oldNavigation.remove();
-
-        }
-
-
-        /*
-           If no services exist,
-           don't create navigation.
-        */
-
-        if (servicesData.length === 0) {
-
-            return;
-
-        }
-
-
-        /* =================================================
-           WRAPPER
-        ================================================= */
-
-        const wrapper =
-            document.createElement(
-                "div"
-            );
-
-
-        wrapper.className =
-            "services-category-wrapper";
-
-
-        /* =================================================
-           NAVIGATION
-        ================================================= */
-
-        const navigation =
-            document.createElement(
-                "div"
-            );
-
-
-        navigation.className =
-            "services-category-nav";
-
-
-        /* =================================================
-           ALL SERVICES BUTTON
-        ================================================= */
-
-        const allButton =
-            document.createElement(
-                "button"
-            );
-
-
-        allButton.type =
-            "button";
-
-
-        allButton.className =
-            "services-category-btn active";
-
-
-        allButton.textContent =
-            "ALL SERVICES";
-
-
-        navigation.appendChild(
-            allButton
-        );
-
-
-        /* =================================================
-           HOME PAGE = FIRST 3 CATEGORIES
-           SERVICE PAGE = ALL CATEGORIES
-        ================================================= */
-
-        const visibleCategories =
-            isServicePage
-                ? categories
-                : categories.slice(0, 5);
-
-
-        /* =================================================
-           CATEGORY BUTTONS
-        ================================================= */
-
-        visibleCategories.forEach(
-            category => {
-
-                const button =
-                    document.createElement(
-                        "button"
-                    );
-
-
-                button.type =
-                    "button";
-
-
-                button.className =
-                    "services-category-btn";
-
-
-                button.textContent =
-                    category;
-
-
-                button.addEventListener(
-                    "click",
-                    () => {
-
-                        selectedCategory =
-                            category;
-
-
-                        /*
-                           Remove active state
-                           from every button.
-                        */
-
-                        navigation
-                            .querySelectorAll(
-                                ".services-category-btn"
-                            )
-                            .forEach(
-                                btn => {
-
-                                    btn.classList
-                                        .remove(
-                                            "active"
-                                        );
-
-                                }
-                            );
-
-
-                        /*
-                           Activate clicked
-                           category.
-                        */
-
-                        button.classList.add(
-                            "active"
-                        );
-
-
-                        /*
-                           Render selected
-                           category.
-                        */
-
-                        renderServices();
-
-                    }
-                );
-
-
-                navigation.appendChild(
-                    button
-                );
-
-            }
-        );
-
-
-        /* =================================================
-           ALL SERVICES BUTTON ACTION
-        ================================================= */
-
-        allButton.addEventListener(
-            "click",
-            () => {
-
-                selectedCategory =
-                    "all";
-
-
-                navigation
-                    .querySelectorAll(
-                        ".services-category-btn"
-                    )
-                    .forEach(
-                        btn => {
-
-                            btn.classList
-                                .remove(
-                                    "active"
-                                );
-
-                        }
-                    );
-
-
-                allButton.classList.add(
-                    "active"
-                );
-
-
+        document.querySelector(".services-category-wrapper")?.remove();
+        if (!servicesData.length) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "services-category-wrapper";
+
+        const navigation = document.createElement("div");
+        navigation.className = "services-category-nav";
+
+        const addButton = (label, value) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "services-category-btn";
+            button.textContent = label;
+            if (value === selectedCategory) button.classList.add("active");
+
+            button.addEventListener("click", () => {
+                selectedCategory = value;
+                navigation.querySelectorAll(".services-category-btn")
+                    .forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
                 renderServices();
+            });
 
-            }
-        );
+            navigation.appendChild(button);
+        };
 
+        addButton("ALL SERVICES", "all");
 
-        /* =================================================
-           VIEW ALL SERVICES
-        ================================================= */
+        const visibleCategories = isServicePage
+            ? categories
+            : categories.slice(0, HOME_CATEGORY_LIMIT);
 
-        const viewAll =
-            document.createElement(
-                "a"
-            );
+        visibleCategories.forEach(category => addButton(category, category));
 
+        wrapper.appendChild(navigation);
 
-        viewAll.className =
-            "services-view-all";
+        // "View All Services" only on the home page
+        if (!isServicePage) {
+            const viewAll = document.createElement("a");
+            viewAll.className = "services-view-all";
+            viewAll.href = SERVICE_PAGE + "#services";
+            viewAll.textContent = "VIEW ALL SERVICES";
+            wrapper.appendChild(viewAll);
+        }
 
-
-        viewAll.href =
-            SERVICE_PAGE;
-
-
-        viewAll.textContent =
-            "VIEW ALL SERVICES";
-
-
-        /* =================================================
-           ADD TO WRAPPER
-        ================================================= */
-
-        wrapper.appendChild(
-            navigation
-        );
-
-
-        wrapper.appendChild(
-            viewAll
-        );
-
-
-        /* =================================================
-           INSERT BEFORE GRID
-        ================================================= */
-
-        servicesGrid.parentNode.insertBefore(
-            wrapper,
-            servicesGrid
-        );
-
+        servicesGrid.parentNode.insertBefore(wrapper, servicesGrid);
     }
 
-
-    /* =====================================================
-       RENDER SERVICES
-    ===================================================== */
+    /* ================= RENDER SERVICES ================= */
 
     function renderServices() {
+        let filtered = selectedCategory === "all"
+            ? [...servicesData]
+            : servicesData.filter(s =>
+                getCategory(s).toLowerCase() === selectedCategory.toLowerCase());
 
-        let filteredServices;
+        if (!isServicePage) filtered = filtered.slice(0, HOME_SERVICE_LIMIT);
 
-
-        /* =================================================
-           FILTER BY CATEGORY
-        ================================================= */
-
-        if (
-            selectedCategory === "all"
-        ) {
-
-            filteredServices =
-                [...servicesData];
-
-        }
-
-        else {
-
-            filteredServices =
-                servicesData.filter(
-                    service => {
-
-                        return (
-                            getServiceCategory(
-                                service
-                            )
-                            .toLowerCase() ===
-                            selectedCategory
-                                .toLowerCase()
-                        );
-
-                    }
-                );
-
-        }
-
-
-        /* =================================================
-           HOME PAGE LIMIT
-           
-           Maximum 12 services PER SELECTED CATEGORY.
-        ================================================= */
-
-        if (!isServicePage) {
-
-            filteredServices =
-                filteredServices.slice(
-                    0,
-                    HOME_SERVICE_LIMIT
-                );
-
-        }
-
-
-        /* =================================================
-           EMPTY STATE
-        ================================================= */
-
-        if (
-            filteredServices.length === 0
-        ) {
-
-            servicesGrid.innerHTML = `
-                <div class="services-empty">
-                    No services available in this category.
-                </div>
-            `;
-
+        if (!filtered.length) {
+            servicesGrid.innerHTML =
+                `<div class="services-empty">No services available in this category.</div>`;
             return;
-
         }
 
-
-        /* =================================================
-           CREATE CARDS
-        ================================================= */
-
-        servicesGrid.innerHTML =
-            filteredServices
-                .map(
-                    (service, index) => {
-
-                        return createServiceCard(
-                            service,
-                            index
-                        );
-
-                    }
-                )
-                .join("");
-
-
-        /* =================================================
-           READ MORE
-        ================================================= */
-
+        servicesGrid.innerHTML = filtered.map(createServiceCard).join("");
         initializeReadMore();
-
     }
 
-
-    /* =====================================================
-       CREATE SERVICE CARD
-    ===================================================== */
-
-    function createServiceCard(
-        service,
-        index
-    ) {
-
-        const category =
-            escapeHTML(
-                getServiceCategory(
-                    service
-                )
-            );
-
-
-        const title =
-            escapeHTML(
-                getServiceTitle(
-                    service
-                )
-            );
-
-
-        const description =
-            escapeHTML(
-                getServiceDescription(
-                    service
-                )
-            );
-
-
-        const serviceId =
-            getServiceId(
-                service,
-                index
-            );
-
-
-        const encodedId =
-            encodeURIComponent(
-                serviceId
-            );
-
-
-        const icon =
-            getServiceIcon(
-                service
-            );
-
-
-        const number =
-            String(
-                index + 1
-            ).padStart(
-                2,
-                "0"
-            );
-
+    function createServiceCard(service, index) {
+        const icon = getIcon(service);
+        const description = getDescription(service);
 
         return `
-            <article
-                class="service-card"
-                data-service-id="${encodedId}"
-            >
-
-                <span
-                    class="service-card-number service-number"
-                >
-                    ${number}
-                </span>
-
-
-                ${
-                    icon
-                        ? `
-                            <div class="service-icon">
-                                <i class="${escapeHTML(icon)}"></i>
-                            </div>
-                          `
-                        : ""
-                }
-
-
-                <h3>
-                    ${title}
-                </h3>
-
-
-                <span
-                    class="service-category service-subtitle"
-                >
-                    ${category}
-                </span>
-
-
-                ${
-                    description
-                        ? `
-                            <p
-                                class="service-description"
-                            >
-                                ${description}
-                            </p>
-                          `
-                        : ""
-                }
-
-
-                <button
-                    type="button"
-                    class="service-read-more"
-                    data-read-more
-                >
-                    <span class="read-more-text">
-                        READ MORE
-                    </span>
-
-                    <span class="arrow">
-                        ↓
-                    </span>
+            <article class="service-card" data-service-id="${encodeURIComponent(getId(service, index))}">
+                <span class="service-card-number service-number">${String(index + 1).padStart(2, "0")}</span>
+                ${icon ? `<div class="service-icon"><i class="${escapeHTML(icon)}"></i></div>` : ""}
+                <h3>${escapeHTML(getTitle(service))}</h3>
+                <span class="service-category service-subtitle">${escapeHTML(getCategory(service))}</span>
+                ${description ? `<p class="service-description">${escapeHTML(description)}</p>` : ""}
+                <button type="button" class="service-read-more" data-read-more>
+                    <span class="read-more-text">READ MORE</span>
+                    <span class="arrow">↓</span>
                 </button>
-
             </article>
         `;
-
     }
 
-
-    /* =====================================================
-       READ MORE FUNCTIONALITY
-    ===================================================== */
+    /* ================= READ MORE ================= */
 
     function initializeReadMore() {
+        servicesGrid.querySelectorAll("[data-read-more]").forEach(button => {
+            button.addEventListener("click", () => {
+                const description = button.closest(".service-card")
+                    ?.querySelector(".service-description");
+                if (!description) return;
 
-        const buttons =
-            servicesGrid.querySelectorAll(
-                "[data-read-more]"
-            );
-
-
-        buttons.forEach(
-            button => {
-
-                button.addEventListener(
-                    "click",
-                    () => {
-
-                        const card =
-                            button.closest(
-                                ".service-card"
-                            );
-
-
-                        if (!card) {
-                            return;
-                        }
-
-
-                        const description =
-                            card.querySelector(
-                                ".service-description"
-                            );
-
-
-                        if (!description) {
-                            return;
-                        }
-
-
-                        const text =
-                            button.querySelector(
-                                ".read-more-text"
-                            );
-
-
-                        const arrow =
-                            button.querySelector(
-                                ".arrow"
-                            );
-
-
-                        const expanded =
-                            description.classList
-                                .contains(
-                                    "expanded"
-                                );
-
-
-                        if (expanded) {
-
-                            description.classList
-                                .remove(
-                                    "expanded"
-                                );
-
-
-                            button.classList
-                                .remove(
-                                    "active"
-                                );
-
-
-                            if (text) {
-
-                                text.textContent =
-                                    "READ MORE";
-
-                            }
-
-
-                            if (arrow) {
-
-                                arrow.textContent =
-                                    "↓";
-
-                            }
-
-                        }
-
-                        else {
-
-                            description.classList
-                                .add(
-                                    "expanded"
-                                );
-
-
-                            button.classList
-                                .add(
-                                    "active"
-                                );
-
-
-                            if (text) {
-
-                                text.textContent =
-                                    "READ LESS";
-
-                            }
-
-
-                            if (arrow) {
-
-                                arrow.textContent =
-                                    "↑";
-
-                            }
-
-                        }
-
-                    }
-                );
-
-            }
-        );
-
+                const expanded = description.classList.toggle("expanded");
+                button.classList.toggle("active", expanded);
+                button.querySelector(".read-more-text").textContent =
+                    expanded ? "READ LESS" : "READ MORE";
+                button.querySelector(".arrow").textContent = expanded ? "↑" : "↓";
+            });
+        });
     }
 
-
-    /* =====================================================
-       ESCAPE HTML
-    ===================================================== */
+    /* ================= ESCAPE HTML ================= */
 
     function escapeHTML(value) {
-
         return String(value)
-            .replace(
-                /&/g,
-                "&amp;"
-            )
-            .replace(
-                /</g,
-                "&lt;"
-            )
-            .replace(
-                />/g,
-                "&gt;"
-            )
-            .replace(
-                /"/g,
-                "&quot;"
-            )
-            .replace(
-                /'/g,
-                "&#039;"
-            );
-
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
-
-    /* =====================================================
-       START
-    ===================================================== */
-
     loadServices();
-
 });
 
 // Projects Section
@@ -1607,11 +774,12 @@ document.addEventListener("DOMContentLoaded", () => {
             </button>
         `;
 
-        row.querySelector(".blog-row-arrow").addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openModal(b);
-        });
+        row.style.cursor = "pointer";
+
+row.addEventListener("click", (e) => {
+    e.preventDefault();   // stops the link going to /blog/...
+    openModal(b);
+});
 
         return row;
     }
