@@ -10720,3 +10720,139 @@ body.blog-modal-open {
   margin-top: 55px;
   padding: 17px 40px;
 } 
+
+/* Pagination */
+
+/* =====================================
+   PROJECT PAGE - VERTICAL GRID
+===================================== */
+
+.pg-section .fp-slider {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    width: 100%;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto;
+}
+
+/* Project cards */
+.pg-section .fp-project-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    scroll-snap-align: none !important;
+}
+
+/* Project images */
+.pg-section .fp-project-image-wrap {
+    width: 100%;
+}
+
+/* =========================================
+   ACES PROJECT PAGINATION
+========================================= */
+
+.pg-section .fp-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    width: 100%;
+    margin: 45px auto 20px;
+    padding: 15px 0;
+
+    border: none;
+    background: transparent;
+}
+
+/* Pagination buttons */
+.pg-section .fp-page-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #333333;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* Hover */
+.pg-section .fp-page-btn:hover {
+    background: #bf1e2d;
+    color: #ffffff;
+    border-color: #bf1e2d;
+    transform: translateY(-2px);
+}
+
+/* Active page */
+.pg-section .fp-page-btn.active {
+    background: #bf1e2d;
+    color: #ffffff;
+    border-color: #bf1e2d;
+    cursor: default;
+    box-shadow: 0 4px 12px rgba(191, 30, 45, 0.18);
+}
+
+/* Active page hover */
+.pg-section .fp-page-btn.active:hover {
+    transform: none;
+}
+
+/* Focus accessibility */
+.pg-section .fp-page-btn:focus-visible {
+    outline: 2px solid #bf1e2d;
+    outline-offset: 3px;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .pg-section .fp-pagination {
+        margin-top: 35px;
+        gap: 8px;
+    }
+
+    .pg-section .fp-page-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .pg-section .fp-pagination {
+        gap: 7px;
+        margin-top: 30px;
+    }
+
+    .pg-section .fp-page-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+}

@@ -212,140 +212,624 @@ document.addEventListener("DOMContentLoaded", () => {
 // Projects Section
 (function () {
 
-    const PROJECTS_API   = "/api/project";   // ?limit=10
-    const MAX_PROJECTS   = 10;
-    const MAX_CATEGORIES = 5;                 // including "All"
+    const PROJECTS_API = "/api/project";
+    const PROJECT_DETAIL_API = (id) =>
+        `/api/project/${encodeURIComponent(id)}`;
+
+    const isProjectsPage = /projects-grid/i.test(window.location.pathname);
+
+    const MAX_PROJECTS   = isProjectsPage ? null : 10;
+    const MAX_CATEGORIES = 5;
+    const PAGE_SIZE      = 6;
 
     const tabsEl   = document.getElementById("fpTabs");
     const sliderEl = document.getElementById("fpSlider");
     const dotsEl   = document.getElementById("fpDots");
 
+    // Modal elements
+    const overlay   = document.getElementById("pjModalOverlay");
+    const modalBody = document.getElementById("pjModalBody");
+    const closeBtn  = document.getElementById("pjModalClose");
+
     let allProjects = [];
     let activeCategory = "all";
+    let currentPage = 1;
 
     init();
 
     async function init() {
+
+        if (!sliderEl || !tabsEl || !dotsEl) return;
+
+        // Modal event listeners
+        if (closeBtn) {
+            closeBtn.addEventListener("click", closeModal);
+        }
+
+        if (overlay) {
+            overlay.addEventListener("click", (e) => {
+                if (e.target === overlay) closeModal();
+            });
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+
         try {
-            const res = await fetch(`${PROJECTS_API}?limit=${MAX_PROJECTS}`);
+
+            const url = MAX_PROJECTS
+                ? `${PROJECTS_API}?limit=${MAX_PROJECTS}`
+                : PROJECTS_API;
+
+            const res = await fetch(url);
             const projRes = await res.json();
 
             if (!projRes.success || !Array.isArray(projRes.data)) {
                 throw new Error("Unexpected projects response");
             }
 
-            allProjects = projRes.data.slice(0, MAX_PROJECTS);
+            allProjects = MAX_PROJECTS
+                ? projRes.data.slice(0, MAX_PROJECTS)
+                : projRes.data;
 
             const categories = deriveCategories(allProjects);
-            renderTabs(categories.slice(0, MAX_CATEGORIES - 1));
+
+            renderTabs(
+                isProjectsPage
+                    ? categories
+                    : categories.slice(0, MAX_CATEGORIES - 1)
+            );
+
             renderSlider(allProjects);
 
         } catch (err) {
+
             console.error("Failed to load featured projects:", err);
-            sliderEl.innerHTML = `<div class="fp-error">Unable to load projects right now.</div>`;
+
+            sliderEl.innerHTML =
+                `<div class="fp-error">Unable to load projects right now.</div>`;
         }
     }
 
+    // GET UNIQUE CATEGORIES
     function deriveCategories(projects) {
+
         const seen = [];
+
         projects.forEach(p => {
-            if (p.category && !seen.includes(p.category)) seen.push(p.category);
+            if (p.category && !seen.includes(p.category)) {
+                seen.push(p.category);
+            }
         });
+
         return seen;
     }
 
+    // CATEGORY TABS
     function renderTabs(categories) {
+
         const tabs = [{ label: "All Disciplines", value: "all" }]
-            .concat(categories.map(c => ({ label: c, value: c })));
+            .concat(categories.map(c => ({
+                label: c,
+                value: c
+            })));
 
         tabsEl.innerHTML = tabs.map((t, i) => `
-            <button type="button" class="fp-tab ${i === 0 ? "active" : ""}" data-cat="${escapeAttr(t.value)}">
+            <button type="button"
+                class="fp-tab ${i === 0 ? "active" : ""}"
+                data-cat="${escapeAttr(t.value)}">
                 ${escapeHtml(t.label)}
             </button>
         `).join("");
 
         tabsEl.querySelectorAll(".fp-tab").forEach(btn => {
+
             btn.addEventListener("click", () => {
-                tabsEl.querySelectorAll(".fp-tab").forEach(b => b.classList.remove("active"));
+
+                tabsEl.querySelectorAll(".fp-tab")
+                    .forEach(b => b.classList.remove("active"));
+
                 btn.classList.add("active");
+
                 activeCategory = btn.dataset.cat;
+                currentPage = 1;
+
                 filterAndRender();
             });
         });
     }
 
+    // FILTER PROJECTS
     function filterAndRender() {
+
         const filtered = activeCategory === "all"
             ? allProjects
             : allProjects.filter(p => p.category === activeCategory);
+
         renderSlider(filtered);
     }
 
+    // RENDER PROJECTS
     function renderSlider(projects) {
+
         sliderEl.innerHTML = "";
+        dotsEl.innerHTML = "";
 
         if (!projects.length) {
-            sliderEl.innerHTML = `<div class="fp-empty">No projects found in this category.</div>`;
-            dotsEl.innerHTML = "";
+
+            sliderEl.innerHTML =
+                `<div class="fp-empty">No projects found in this category.</div>`;
+
+            dotsEl.style.display = "none";
             return;
         }
 
-        projects.forEach(p => sliderEl.appendChild(buildCard(p)));
+        // PROJECTS PAGE PAGINATION
+        if (isProjectsPage) {
+
+            const totalPages = Math.ceil(projects.length / PAGE_SIZE);
+
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+
+            projects.slice(start, start + PAGE_SIZE).forEach(p => {
+                sliderEl.appendChild(buildCard(p));
+            });
+
+            if (totalPages > 1) {
+                buildPageNumbers(totalPages);
+                dotsEl.style.display = "flex";
+                dotsEl.classList.add("fp-pagination");
+            } else {
+                dotsEl.style.display = "none";
+            }
+
+            sliderEl.scrollLeft = 0;
+
+            return;
+        }
+
+        // HOME PAGE
+        projects.forEach(p => {
+            sliderEl.appendChild(buildCard(p));
+        });
+
         buildDots(projects.length);
     }
 
+    // NUMBERED PAGINATION
+    function buildPageNumbers(totalPages) {
+
+        dotsEl.innerHTML = "";
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const btn = document.createElement("button");
+
+            btn.type = "button";
+            btn.className = "fp-page-btn";
+
+            if (i === currentPage) {
+                btn.classList.add("active");
+            }
+
+            btn.textContent = i;
+
+            btn.addEventListener("click", () => {
+
+                currentPage = i;
+
+                filterAndRender();
+
+                sliderEl.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            });
+
+            dotsEl.appendChild(btn);
+        }
+    }
+
+    // BUILD PROJECT CARD
     function buildCard(p) {
-    const card = document.createElement("a");
-    card.className = "fp-project-card";
-    card.href = `/projects-grid.html`;
 
-    const title = p["project-title"] || p.project_title || "";
-    const year = p.completion_date ? new Date(p.completion_date).getFullYear() : "";
+        // Use a div on the projects page so the View Details
+        // button is not nested inside an anchor.
+        const card = document.createElement(
+            isProjectsPage ? "div" : "a"
+        );
 
-    card.innerHTML = `
-        <div class="fp-project-image-wrap">
-            ${p.project_image
-                ? `<img class="fp-project-image" src="${escapeAttr(p.project_image)}" alt="${escapeAttr(title)}" loading="lazy">`
-                : `<div class="fp-project-image-placeholder">${escapeHtml((p.category || "P").charAt(0))}</div>`}
-            ${p.category ? `<span class="fp-project-category">${escapeHtml(p.category)}</span>` : ""}
-        </div>
-        <div class="fp-project-content">
-            ${p.location ? `<div class="fp-project-location">📍 ${escapeHtml(p.location)}</div>` : ""}
-            <h3 class="fp-project-title">${escapeHtml(title)}</h3>
-            <p class="fp-project-description">${escapeHtml(p.description || "")}</p>
-            ${year ? `<div class="fp-project-footer"><span class="fp-project-year">Year: ${year}</span></div>` : ""}
-        </div>
-    `;
-    return card;
-}
+        card.className = "fp-project-card";
 
+        if (!isProjectsPage) {
+            card.href = "/projects-grid.html";
+        }
+
+        const title = p["project-title"] || p.project_title || "";
+
+        const year = p.completion_date
+            ? new Date(p.completion_date).getFullYear()
+            : "";
+
+        card.innerHTML = `
+            <div class="fp-project-image-wrap">
+
+                ${p.project_image
+                    ? `<img class="fp-project-image"
+                        src="${escapeAttr(p.project_image)}"
+                        alt="${escapeAttr(title)}"
+                        loading="lazy">`
+                    : `<div class="fp-project-image-placeholder">
+                        ${escapeHtml((p.category || "P").charAt(0))}
+                       </div>`}
+
+                ${p.category
+                    ? `<span class="fp-project-category">
+                        ${escapeHtml(p.category)}
+                       </span>`
+                    : ""}
+
+            </div>
+
+            <div class="fp-project-content">
+
+                ${p.location
+                    ? `<div class="fp-project-location">
+                        📍 ${escapeHtml(p.location)}
+                       </div>`
+                    : ""}
+
+                <h3 class="fp-project-title">
+                    ${escapeHtml(title)}
+                </h3>
+
+                <p class="fp-project-description">
+                    ${escapeHtml(p.description || "")}
+                </p>
+
+                <div class="fp-project-footer">
+
+                    ${year
+                        ? `<span class="fp-project-year">
+                            Year: ${year}
+                           </span>`
+                        : ""}
+
+                    ${isProjectsPage
+                        ? `<button type="button" class="pg-card-view">
+                            VIEW DETAILS ↗
+                           </button>`
+                        : ""}
+
+                </div>
+
+            </div>
+        `;
+
+        // View Details button
+        if (isProjectsPage) {
+
+            const viewBtn = card.querySelector(".pg-card-view");
+
+            if (viewBtn) {
+                viewBtn.addEventListener("click", () => {
+                    if (p.id == null) {
+                        console.error("Project ID is missing:", p);
+                        return;
+                    }
+
+                    openModal(p.id);
+                });
+            }
+        }
+
+        return card;
+    }
+
+    // HOME PAGE SLIDER DOTS
     function buildDots(count) {
+
         const dotCount = Math.min(count, 5);
-        dotsEl.innerHTML = Array.from({ length: dotCount }).map((_, i) =>
-            `<button type="button" class="fp-dot ${i === 0 ? "active" : ""}" data-index="${i}"></button>`
-        ).join("");
+
+        dotsEl.innerHTML = Array.from(
+            { length: dotCount }
+        ).map((_, i) => `
+            <button type="button"
+                class="fp-dot ${i === 0 ? "active" : ""}"
+                data-index="${i}">
+            </button>
+        `).join("");
 
         dotsEl.querySelectorAll(".fp-dot").forEach(dot => {
+
             dot.addEventListener("click", () => {
-                dotsEl.querySelectorAll(".fp-dot").forEach(d => d.classList.remove("active"));
+
+                dotsEl.querySelectorAll(".fp-dot")
+                    .forEach(d => d.classList.remove("active"));
+
                 dot.classList.add("active");
+
                 const card = sliderEl.children[dot.dataset.index];
-                if (card) card.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+
+                if (card) {
+                    card.scrollIntoView({
+                        behavior: "smooth",
+                        inline: "start",
+                        block: "nearest"
+                    });
+                }
             });
         });
     }
 
+    // OPEN PROJECT DETAILS MODAL
+    async function openModal(id) {
+
+        if (!overlay || !modalBody) {
+            console.error("Project modal elements are missing.");
+            return;
+        }
+
+        modalBody.innerHTML =
+            `<div class="pj-modal-content">Loading...</div>`;
+
+        overlay.classList.add("active");
+        document.body.classList.add("pj-modal-open");
+
+        try {
+
+            const res = await fetch(PROJECT_DETAIL_API(id));
+            const json = await res.json();
+
+            if (!res.ok || !json.success || !json.data) {
+                throw new Error("Project not found");
+            }
+
+            renderModal(json.data);
+
+        } catch (err) {
+
+            console.error("Failed to load project details:", err);
+
+            modalBody.innerHTML = `
+                <div class="pj-modal-content">
+                    Unable to load project details.
+                </div>
+            `;
+        }
+    }
+
+    // EXTRACT GALLERY IMAGES
+    function extractGalleryImages(p) {
+
+        const raw = p.gallery ||
+            p.images ||
+            p.project_gallery ||
+            p.ProjectGallery ||
+            [];
+
+        if (!Array.isArray(raw)) return [];
+
+        return raw.map(item => {
+
+            if (typeof item === "string") return item;
+
+            if (item && typeof item === "object") {
+                return item.image_url ||
+                    item.imageUrl ||
+                    item.url ||
+                    null;
+            }
+
+            return null;
+
+        }).filter(Boolean);
+    }
+
+    // RENDER MODAL CONTENT
+    function renderModal(p) {
+
+        const title = p["project-title"] || p.project_title || "";
+
+        const galleryUploaded = extractGalleryImages(p);
+        const mainImage = p.project_image || null;
+
+        const combined = galleryUploaded.length
+            ? [mainImage, ...galleryUploaded].filter(Boolean)
+            : (mainImage ? [mainImage] : []);
+
+        const images = [...new Set(combined)];
+        const hasMultipleImages = images.length > 1;
+
+        let mediaHtml = "";
+
+        if (hasMultipleImages) {
+
+            mediaHtml = `
+                <div class="pj-gallery-main">
+                    <img id="pjMainImage"
+                        src="${escapeAttr(images[0])}"
+                        alt="${escapeAttr(title)}">
+                </div>
+
+                <div class="pj-gallery-thumbs" id="pjThumbs">
+
+                    ${images.map((url, i) => `
+                        <div class="pj-gallery-thumb ${i === 0 ? "active" : ""}"
+                            data-src="${escapeAttr(url)}">
+
+                            <img src="${escapeAttr(url)}" alt="">
+
+                        </div>
+                    `).join("")}
+
+                </div>
+            `;
+
+        } else if (images.length === 1) {
+
+            mediaHtml = `
+                <div class="pj-single-image">
+                    <img src="${escapeAttr(images[0])}"
+                        alt="${escapeAttr(title)}">
+                </div>
+            `;
+        }
+
+        modalBody.innerHTML = `
+
+            ${mediaHtml}
+
+            <div class="pj-modal-content">
+
+                <div class="pj-modal-tags">
+
+                    ${p.category
+                        ? `<span class="pj-modal-tag">
+                            ${escapeHtml(p.category)}
+                           </span>`
+                        : ""}
+
+                    ${p.status
+                        ? `<span class="pj-modal-status">
+                            ${escapeHtml(p.status)}
+                           </span>`
+                        : ""}
+
+                </div>
+
+                <h2 id="pjModalTitle" class="pj-modal-title">
+                    ${escapeHtml(title)}
+                </h2>
+
+                ${p.location
+                    ? `<p class="pj-modal-location">
+                        📍 ${escapeHtml(p.location)}
+                       </p>`
+                    : ""}
+
+                ${p.description
+                    ? `<p class="pj-modal-description">
+                        ${escapeHtml(p.description)}
+                       </p>`
+                    : ""}
+
+                <div class="pj-modal-meta-grid">
+
+                    ${p.client
+                        ? metaItem("Client", p.client)
+                        : ""}
+
+                    ${p.completion_date
+                        ? metaItem("Completion Date", formatDate(p.completion_date))
+                        : ""}
+
+                    ${p.project_area
+                        ? metaItem("Project Area", p.project_area)
+                        : ""}
+
+                    ${p.offered_service
+                        ? metaItem("Services", p.offered_service)
+                        : ""}
+
+                    ${p.status
+                        ? metaItem("Status", p.status)
+                        : ""}
+
+                    ${p.uploaded_at
+                        ? metaItem("Published", formatDate(p.uploaded_at))
+                        : ""}
+
+                </div>
+
+            </div>
+        `;
+
+        // Gallery thumbnail click events
+        if (hasMultipleImages) {
+
+            const mainImg = document.getElementById("pjMainImage");
+
+            modalBody.querySelectorAll(".pj-gallery-thumb")
+                .forEach(thumb => {
+
+                    thumb.addEventListener("click", () => {
+
+                        mainImg.src = thumb.dataset.src;
+
+                        modalBody.querySelectorAll(".pj-gallery-thumb")
+                            .forEach(t => t.classList.remove("active"));
+
+                        thumb.classList.add("active");
+                    });
+                });
+        }
+    }
+
+    // MODAL INFORMATION ITEM
+    function metaItem(label, value) {
+
+        return `
+            <div class="pj-meta-item">
+
+                <span class="pj-meta-label">
+                    ${escapeHtml(label)}
+                </span>
+
+                <span class="pj-meta-value">
+                    ${escapeHtml(String(value))}
+                </span>
+
+            </div>
+        `;
+    }
+
+    // CLOSE MODAL
+    function closeModal() {
+
+        if (!overlay) return;
+
+        overlay.classList.remove("active");
+        document.body.classList.remove("pj-modal-open");
+    }
+
+    // FORMAT DATE
+    function formatDate(str) {
+
+        const d = new Date(str);
+
+        if (isNaN(d)) return escapeHtml(str);
+
+        return d.toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+    }
+
+    // ESCAPE HTML
     function escapeHtml(str) {
+
         const div = document.createElement("div");
         div.textContent = str ?? "";
+
         return div.innerHTML;
     }
 
+    // ESCAPE HTML ATTRIBUTES
     function escapeAttr(str) {
-        return (str ?? "").replace(/"/g, "&quot;");
+
+        return String(str ?? "").replace(/"/g, "&quot;");
     }
 
 })();
+
 // Project Detail Section
 (function () {
 
@@ -850,636 +1334,6 @@ row.addEventListener("click", (e) => {
 
 })();
 
-// Blogs
-// (function () {
-
-//     const API_URL = "/api/blogs";
-
-//     const listEl    = document.getElementById("blogList");
-//     const loadingEl = document.getElementById("blogLoading");
-
-//     init();
-
-//     async function init() {
-//         try {
-//             const res = await fetch(API_URL);
-//             if (!res.ok) throw new Error("Request failed: " + res.status);
-
-//             const response = await res.json();
-
-//             if (!response.success || !Array.isArray(response.data)) {
-//                 throw new Error("Unexpected API response shape");
-//             }
-
-//             // No slice — show everything
-//             render(response.data);
-
-//         } catch (err) {
-//             console.error("Failed to load blogs:", err);
-//             loadingEl.textContent = "Unable to load articles right now.";
-//         }
-//     }
-
-//     function render(blogs) {
-//         listEl.innerHTML = "";
-
-//         if (!blogs.length) {
-//             listEl.innerHTML = '<div class="blog-loading">No articles found.</div>';
-//             return;
-//         }
-
-//         blogs.forEach((b, i) => {
-//             listEl.appendChild(buildRow(b, i + 1));
-//         });
-//     }
-
-//     function buildRow(b, index) {
-//         const row = document.createElement("a");
-//         row.className = "blog-row";
-//         row.href = "/blog-details.html?slug=" + encodeURIComponent(b.slug || b.id);
-
-//         const img      = b.featured_image || "";
-//         const title    = b.title || "";
-//         const excerpt  = b.excerpt || "";
-//         const category = b.category || "";
-//         const author   = b.author || "";
-
-//         row.innerHTML = `
-//             <span class="blog-row-index">${String(index).padStart(2, "0")}</span>
-//             <div class="blog-row-thumb">
-//                 <img src="${escapeHtml(img)}" alt="${escapeHtml(title)}" loading="lazy">
-//             </div>
-//             <div class="blog-row-content">
-//                 <div class="blog-row-meta">
-//                     ${category ? `<span>${escapeHtml(category)}</span>` : ""}
-//                     ${category && author ? `<span class="dot"></span>` : ""}
-//                     ${author ? `<span class="author">${escapeHtml(author)}</span>` : ""}
-//                 </div>
-//                 <h3 class="blog-row-title">${escapeHtml(title)}</h3>
-//                 <p class="blog-row-excerpt">${escapeHtml(excerpt)}</p>
-//             </div>
-//             <span class="blog-row-arrow">
-//                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-//                     <path d="M7 17L17 7M17 7H7M17 7V17"/>
-//                 </svg>
-//             </span>
-//         `;
-
-//         return row;
-//     }
-
-//     function escapeHtml(str) {
-//         const div = document.createElement("div");
-//         div.textContent = str ?? "";
-//         return div.innerHTML;
-//     }
-
-// })();
-
-// Blogs Details
-// (function () {
-
-//     const API_URL = "/api/blogs"; // returns the full list: { success, data: [...] }
-
-//     const loadingEl = document.getElementById("blogDetailLoading");
-//     const errorEl   = document.getElementById("blogDetailError");
-//     const articleEl = document.getElementById("blogDetailArticle");
-
-//     const metaEl     = document.getElementById("blogDetailMeta");
-//     const titleEl    = document.getElementById("blogDetailTitle");
-//     const excerptEl  = document.getElementById("blogDetailExcerpt");
-//     const imageEl    = document.getElementById("blogDetailImage");
-//     const videoWrap  = document.getElementById("blogDetailVideoWrap");
-//     const videoEl    = document.getElementById("blogDetailVideo");
-//     const contentEl  = document.getElementById("blogDetailContent");
-
-//     if (!articleEl || !loadingEl) return;
-  
-//     init();
-
-//     async function init() {
-//         const id = getIdFromUrl();
-
-//         if (!id) {
-//             showError();
-//             return;
-//         }
-
-//         try {
-//             const res = await fetch(API_URL);
-//             if (!res.ok) throw new Error("Request failed: " + res.status);
-
-//             const response = await res.json();
-
-//             if (!response.success || !Array.isArray(response.data)) {
-//                 throw new Error("Unexpected API response shape");
-//             }
-
-//             // Match loosely (== ) since the id in the URL is always a string
-//             // but the id coming back from the API might be a number.
-//             const blog = response.data.find(b => String(b.id) === String(id));
-
-//             if (!blog) {
-//                 showError();
-//                 return;
-//             }
-
-//             render(blog);
-
-//         } catch (err) {
-//             console.error("Failed to load blog:", err);
-//             showError();
-//         }
-//     }
-
-//     function getIdFromUrl() {
-//         const params = new URLSearchParams(window.location.search);
-//         return params.get("id");
-//     }
-
-//     function render(b) {
-//         document.title = (b.title || "Blog") + " | ACES";
-
-//         titleEl.textContent = b.title || "";
-//         excerptEl.textContent = b.excerpt || "";
-
-//         imageEl.src = b.featured_image || "";
-//         imageEl.alt = b.title || "";
-
-//         metaEl.innerHTML = `
-//             ${b.category ? `<span>${escapeHtml(b.category)}</span>` : ""}
-//             ${b.category && b.author ? `<span class="dot"></span>` : ""}
-//             ${b.author ? `<span class="author">${escapeHtml(b.author)}</span>` : ""}
-//             ${(b.category || b.author) && b.published_date ? `<span class="dot"></span>` : ""}
-//             ${b.published_date ? `<span class="date">${formatDate(b.published_date)}</span>` : ""}
-//         `;
-
-//         // NOTE: sanitize this HTML server-side before it reaches the client.
-//         contentEl.innerHTML = b.content || "";
-
-//         // Video is optional — only render the block if a video exists
-//         if (b.video) {
-//             videoEl.src = b.video;
-//             videoWrap.hidden = false;
-//         } else {
-//             videoWrap.hidden = true;
-//         }
-
-//         loadingEl.hidden = true;
-//         articleEl.hidden = false;
-//     }
-
-//     function showError() {
-//         loadingEl.hidden = true;
-//         errorEl.hidden = false;
-//     }
-
-//     function formatDate(dateStr) {
-//         const d = new Date(dateStr);
-//         if (isNaN(d)) return "";
-//         return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-//     }
-
-//     function escapeHtml(str) {
-//         const div = document.createElement("div");
-//         div.textContent = str ?? "";
-//         return div.innerHTML;
-//     }
-
-// })();
-
-// Teams Section 
-// document.addEventListener("DOMContentLoaded", () => {
-
-//     const teamGrid =
-//         document.getElementById("aces-team-grid");
-
-
-//     if (!teamGrid) {
-//         return;
-//     }
-
-
-//     /* =====================================================
-//        API
-//     ===================================================== */
-
-//     const API_URL = "/api/teams";
-
-
-//     /* =====================================================
-//        LOAD TEAM
-//     ===================================================== */
-
-//     async function loadTeam() {
-
-//         try {
-
-//             teamGrid.innerHTML = `
-//                 <div class="aces-team-loading">
-//                     Loading team...
-//                 </div>
-//             `;
-
-
-//             const response =
-//                 await fetch(API_URL);
-
-
-//             if (!response.ok) {
-
-//                 throw new Error(
-//                     `HTTP Error ${response.status}`
-//                 );
-
-//             }
-
-
-//             const result =
-//                 await response.json();
-
-
-//             /* =================================================
-//                SUPPORT COMMON API RESPONSE FORMATS
-//             ================================================= */
-
-//             let teamData = [];
-
-
-//             if (Array.isArray(result)) {
-
-//                 teamData = result;
-
-//             }
-
-//             else if (
-//                 Array.isArray(result.team)
-//             ) {
-
-//                 teamData = result.team;
-
-//             }
-
-//             else if (
-//                 Array.isArray(result.data)
-//             ) {
-
-//                 teamData = result.data;
-
-//             }
-
-//             else if (
-//                 Array.isArray(result.rows)
-//             ) {
-
-//                 teamData = result.rows;
-
-//             }
-
-
-//             /* =================================================
-//                REMOVE INVALID RECORDS
-//             ================================================= */
-
-//             teamData =
-//                 teamData.filter(
-//                     member =>
-//                         member &&
-//                         typeof member === "object"
-//                 );
-
-
-//             /* =================================================
-//                SORT BY BACKEND ORDER
-//             ================================================= */
-
-//             teamData.sort(
-//                 (a, b) => {
-
-//                     const orderA =
-//                         Number(
-//                             a.order ??
-//                             a.display_order ??
-//                             a.sort_order ??
-//                             999999
-//                         );
-
-
-//                     const orderB =
-//                         Number(
-//                             b.order ??
-//                             b.display_order ??
-//                             b.sort_order ??
-//                             999999
-//                         );
-
-
-//                     return orderA - orderB;
-
-//                 }
-//             );
-
-
-//             /* =================================================
-//                EMPTY STATE
-//             ================================================= */
-
-//             if (
-//                 teamData.length === 0
-//             ) {
-
-//                 teamGrid.innerHTML = `
-//                     <div class="aces-team-empty">
-//                         No team members available.
-//                     </div>
-//                 `;
-
-//                 return;
-
-//             }
-
-
-//             /* =================================================
-//                RENDER TEAM
-//             ================================================= */
-
-//             teamGrid.innerHTML =
-//                 teamData
-//                     .map(
-//                         (member, index) =>
-//                             createTeamCard(
-//                                 member,
-//                                 index
-//                             )
-//                     )
-//                     .join("");
-
-
-//         }
-
-//         catch (error) {
-
-//             console.error(
-//                 "Team API Error:",
-//                 error
-//             );
-
-
-//             teamGrid.innerHTML = `
-//                 <div class="aces-team-error">
-//                     Unable to load team members at the moment.
-//                 </div>
-//             `;
-
-//         }
-
-//     }
-
-
-//     /* =====================================================
-//        CREATE TEAM CARD
-//     ===================================================== */
-
-//     function createTeamCard(
-//         member,
-//         index
-//     ) {
-
-//         /* =================================================
-//            BACKEND FIELDS
-//         ================================================= */
-
-//         const image =
-//             member.image ||
-//             member.image_url ||
-//             member.imageUrl ||
-//             "";
-
-
-//         const name =
-//             member.name ||
-//             "Team Member";
-
-
-//         const position =
-//             member.position ||
-//             "";
-
-
-//         const department =
-//             member.department ||
-//             "";
-
-
-
-//         /* =================================================
-//            ESCAPE VALUES
-//         ================================================= */
-
-//         const safeImage =
-//             escapeAttribute(
-//                 image
-//             );
-
-
-//         const safeName =
-//             escapeHTML(
-//                 name
-//             );
-
-
-//         const safePosition =
-//             escapeHTML(
-//                 position
-//             );
-
-
-//         const safeDepartment =
-//             escapeHTML(
-//                 department
-//             );
-
-
-//         /* =================================================
-//            IMAGE
-//         ================================================= */
-
-//         const imageHTML =
-//             safeImage
-//                 ? `
-//                     <img
-//                         src="${safeImage}"
-//                         alt="${safeName}"
-//                         class="aces-team-image"
-//                         loading="lazy"
-//                     >
-//                   `
-//                 : `
-//                     <div
-//                         class="
-//                             aces-team-image
-//                             aces-team-image-placeholder
-//                         "
-//                     >
-//                         <span>ACES</span>
-//                     </div>
-//                   `;
-
-
-//         /* =================================================
-//            DEPARTMENT
-//         ================================================= */
-
-//         const departmentHTML =
-//             safeDepartment
-//                 ? `
-//                     <span class="aces-team-department">
-//                         ${safeDepartment}
-//                     </span>
-//                   `
-//                 : "";
-
-
-//         /* =================================================
-//            POSITION
-//         ================================================= */
-
-//         const positionHTML =
-//             safePosition
-//                 ? `
-//                     <p class="aces-team-position">
-//                         ${safePosition}
-//                     </p>
-//                   `
-//                 : "";
-
-
-//         /* =================================================
-//            RETURN CARD
-//         ================================================= */
-
-//         return `
-//             <article class="aces-team-card">
-
-//                 <div class="aces-team-image-wrap">
-
-//                     <!-- ORDER NUMBER -->
-
-
-
-//                     <!-- TEAM IMAGE -->
-
-//                     ${imageHTML}
-
-
-//                     <!-- IMAGE OVERLAY -->
-
-//                     <div class="aces-team-overlay">
-
-//                         ${departmentHTML}
-
-//                     </div>
-
-//                 </div>
-
-
-//                 <!-- TEAM INFORMATION -->
-
-//                 <div class="aces-team-info">
-
-//                     <div class="aces-team-name-wrap">
-
-//                         <h3>
-//                             ${safeName}
-//                         </h3>
-
-
-//                         <span class="aces-team-arrow">
-//                             ↗
-//                         </span>
-
-//                     </div>
-
-
-//                     ${positionHTML}
-
-//                 </div>
-
-//             </article>
-//         `;
-
-//     }
-
-
-//     /* =====================================================
-//        ESCAPE HTML
-//     ===================================================== */
-
-//     function escapeHTML(value) {
-
-//         return String(value)
-//             .replace(
-//                 /&/g,
-//                 "&amp;"
-//             )
-//             .replace(
-//                 /</g,
-//                 "&lt;"
-//             )
-//             .replace(
-//                 />/g,
-//                 "&gt;"
-//             )
-//             .replace(
-//                 /"/g,
-//                 "&quot;"
-//             )
-//             .replace(
-//                 /'/g,
-//                 "&#039;"
-//             );
-
-//     }
-
-
-//     /* =====================================================
-//        ESCAPE IMAGE ATTRIBUTE
-//     ===================================================== */
-
-//     function escapeAttribute(value) {
-
-//         return String(value)
-//             .replace(
-//                 /&/g,
-//                 "&amp;"
-//             )
-//             .replace(
-//                 /"/g,
-//                 "&quot;"
-//             )
-//             .replace(
-//                 /'/g,
-//                 "&#039;"
-//             )
-//             .replace(
-//                 /</g,
-//                 "&lt;"
-//             )
-//             .replace(
-//                 />/g,
-//                 "&gt;"
-//             );
-
-//     }
-
-
-//     /* =====================================================
-//        START
-//     ===================================================== */
-
-//     loadTeam();
-
-// });
 
 document.addEventListener("DOMContentLoaded", () => {
 

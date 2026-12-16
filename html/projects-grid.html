@@ -153,25 +153,39 @@
 </section>
 
 <section class="pg-section">
-  <div class="pg-container">
+    <div class="pg-container">
 
-    <div class="pg-filter-bar" id="pg-filter-bar">
-      <div class="pg-tabs" id="pgTabs">
-        <button type="button" class="pg-tab active" data-cat="all">All Disciplines</button>
-      </div>
+        <!-- Category Tabs -->
+        <div class="pg-filter-bar" id="pg-filter-bar">
 
-      <div class="pg-search">
-        <input type="text" id="pgSearchInput" placeholder="Search projects...">
-      </div>
+            <div class="fp-tabs" id="fpTabs">
+            </div>
+
+            <div class="pg-search">
+                <input
+                    type="text"
+                    id="pgSearchInput"
+                    placeholder="Search projects..."
+                >
+            </div>
+
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="fp-slider" id="fpSlider">
+            <div class="pg-loading">
+                Loading projects...
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav
+            class="fp-pagination"
+            id="fpDots"
+            aria-label="Projects pagination">
+        </nav>
+
     </div>
-
-    <div class="pg-grid" id="pgGrid">
-      <div class="pg-loading" id="pgLoading">Loading projects...</div>
-    </div>
-
-    <nav class="pg-pagination" id="pgPagination"></nav>
-
-  </div>
 </section>
 
 <!-- ===== PROJECT DETAILS MODAL ===== -->
@@ -392,7 +406,7 @@
   <script src="js/swiper-bundle.min.js"></script>
   <script src="js/animsition.min.js"></script>
   <!-- JavaScript-->
-  <script src="js/main.js"></script>
+  <!-- <script src="js/main.js"></script> -->
   <script src="js/service.js"></script>
 </body>
 
